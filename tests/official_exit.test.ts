@@ -129,6 +129,7 @@ describe('official-exit vendor defaults', () => {
       'opencode',
       'devin',
       'vertex',
+      'openrouter',
     ]);
   });
 

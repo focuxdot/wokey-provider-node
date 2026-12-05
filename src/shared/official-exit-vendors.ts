@@ -17,7 +17,8 @@ export type OfficialExitVendorId =
   | 'antigravity'
   | 'workbuddy'
   | 'devin'
-  | 'vertex';
+  | 'vertex'
+  | 'openrouter';
 
 export interface OfficialExitVendorConfig {
   id: OfficialExitVendorId;
@@ -149,6 +150,13 @@ export const OFFICIAL_EXIT_VENDOR_CONFIGS: readonly OfficialExitVendorConfig[] =
     // Exact host: inference and key authorization (countTokens) both use the
     // global endpoint. Regional `*-aiplatform` hosts are not dialed.
     allowedHosts: ['aiplatform.googleapis.com'],
+  },
+  {
+    id: 'openrouter',
+    displayName: 'OpenRouter',
+    // Exact host: inference (Chat, Messages, Responses) and key authorization
+    // (/api/v1/key, /api/v1/credits) all use it.
+    allowedHosts: ['openrouter.ai'],
   },
 ]);
 

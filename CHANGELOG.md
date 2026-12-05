@@ -7,6 +7,8 @@ project aims to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 ## [Unreleased]
 
 ### Changed
+- Update `ws` to 8.23.1, which fixes a memory-exhaustion DoS in automatic pong
+  responses (GHSA-37g9-w4hg-h9qr).
 - Accept bulk-transfer windows up to 16 MiB (was 4 MiB) and raise the default
   connection queue budget to 64 MiB. A session sends at most one window per
   round trip, so 4 MiB held a 300 ms path to about 13 MB/s.
@@ -16,6 +18,8 @@ project aims to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   them no room for any bulk session.
 
 ### Added
+- Allow official exit to `openrouter.ai` so OpenRouter API keys can be hosted.
+  Exact host only.
 - Allow official exit to `aiplatform.googleapis.com` so Google Vertex AI API
   keys can be hosted. Exact host only.
 - Devin browser authorization in the console: the node listens on a free
