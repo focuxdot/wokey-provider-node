@@ -5,7 +5,10 @@ import { execFileSync } from 'node:child_process';
 import { afterEach, describe, expect, it } from 'vitest';
 
 const wrapper = readFileSync(new URL('../packaging/linux/provider-node', import.meta.url), 'utf8');
-const sourceOnlyWrapper = wrapper.replace(/\ncase "\$\{1:-menu\}" in[\s\S]*$/, '\n');
+const sourceOnlyWrapper = wrapper.replace(/\nCOMMAND="\$\{1:-menu\}"[\s\S]*$/, '\n');
+if (sourceOnlyWrapper === wrapper) {
+  throw new Error('Linux wrapper dispatch marker not found; the harness would run the real command dispatch.');
+}
 const temporaryDirectories: string[] = [];
 
 function runHarness(body: string): string {

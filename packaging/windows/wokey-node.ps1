@@ -370,10 +370,56 @@ function Show-Doctor {
   Write-Host "console=$(Get-ConsoleUrl)"
 }
 
+# Service commands change the machine (stop, remove, reinstall), so they must
+# never run when the caller only asked how to use them, for example
+# `wokey-node uninstall-service --help`.
+$ServiceCommands = @(
+  "serve", "start-daemon", "install-service", "uninstall-service", "uninstall",
+  "start", "restart", "update", "stop", "status", "logs", "open", "version", "doctor"
+)
+
+function Get-CommandUsage([string]$Name) {
+  switch ($Name) {
+    "serve" { return "Usage: wokey-node serve`n`nRun Provider Node in the foreground. The scheduled task runs this;`nyou normally do not need to run it by hand." }
+    "start-daemon" { return "Usage: wokey-node start-daemon`n`nStart Provider Node as a hidden background process. Used internally by restart." }
+    "install-service" { return "Usage: wokey-node install-service`n`nRegister the scheduled task that starts Provider Node at logon." }
+    "uninstall-service" { return "Usage: wokey-node uninstall-service`n`nStop Provider Node and remove its scheduled task. The runtime and user data are kept.`nTo remove the runtime as well, use: wokey-node uninstall [--purge]" }
+    "uninstall" { return "Usage: wokey-node uninstall [--purge]`n`nRemove the scheduled task and the Provider Node runtime. User data is kept.`n`nOptions:`n  --purge  Also delete local data, including the node binding and stored`n           credentials, at: $DataDir" }
+    { $_ -in @("start", "restart") } { return "Usage: wokey-node restart`n`nRestart Provider Node and make sure its scheduled task is installed. start is an alias." }
+    "update" { return "Usage: wokey-node update`n`nDownload the latest installer and upgrade Provider Node in place." }
+    "stop" { return "Usage: wokey-node stop`n`nStop Provider Node. It starts again at the next logon or wokey-node restart." }
+    "status" { return "Usage: wokey-node status`n`nShow the scheduled task state, the console URL, and the node status." }
+    "logs" { return "Usage: wokey-node logs`n`nPrint recent Provider Node logs." }
+    "open" { return "Usage: wokey-node open`n`nOpen the local console in the default browser." }
+    "version" { return "Usage: wokey-node version`n`nPrint the installed Provider Node version." }
+    "doctor" { return "Usage: wokey-node doctor`n`nPrint resolved paths for troubleshooting." }
+  }
+}
+
 $Command = if ($args.Count -gt 0) { $args[0] } else { "menu" }
 $Rest = @()
 if ($args.Count -gt 1) {
   $Rest = $args[1..($args.Count - 1)]
+}
+
+if (@("help", "--help", "-h") -contains $Command -and $Rest.Count -gt 0 -and $ServiceCommands -contains $Rest[0]) {
+  Write-Output (Get-CommandUsage $Rest[0])
+  exit 0
+}
+
+if ($ServiceCommands -contains $Command) {
+  if (@($Rest | Where-Object { $_ -eq "--help" -or $_ -eq "-h" }).Count -gt 0) {
+    Write-Output (Get-CommandUsage $Command)
+    exit 0
+  }
+  # uninstall validates its own [--purge] option; every other service command
+  # takes no arguments.
+  if ($Command -ne "uninstall" -and $Rest.Count -gt 0) {
+    [Console]::Error.WriteLine("wokey-node ${Command}: unexpected argument: $($Rest[0])")
+    [Console]::Error.WriteLine("")
+    [Console]::Error.WriteLine((Get-CommandUsage $Command))
+    exit 64
+  }
 }
 
 switch ($Command) {

@@ -1,4 +1,4 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 
 # Older Windows PowerShell (5.1 on Win7/8/Server) negotiates TLS 1.0 by default,
 # which nodejs.org and github.com reject — every HTTPS call below would fail with
@@ -14,7 +14,7 @@ try {
     [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls13
 } catch {}
 
-$Version = if ($env:WOKEY_PROVIDER_NODE_VERSION) { $env:WOKEY_PROVIDER_NODE_VERSION } else { "0.1.117" }
+$Version = if ($env:WOKEY_PROVIDER_NODE_VERSION) { $env:WOKEY_PROVIDER_NODE_VERSION } else { "0.1.118" }
 $PackageRevision = if ($env:WOKEY_PROVIDER_NODE_PACKAGE_REVISION) { $env:WOKEY_PROVIDER_NODE_PACKAGE_REVISION } else { $Version }
 $DefaultBaseUrl = "https://github.com/focuxdot/wokey-provider-node/releases/download/v$Version"
 $BaseUrl = if ($env:WOKEY_PROVIDER_NODE_BASE_URL) { $env:WOKEY_PROVIDER_NODE_BASE_URL.TrimEnd("/") } else { $DefaultBaseUrl }

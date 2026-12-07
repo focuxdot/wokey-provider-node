@@ -289,7 +289,7 @@ update_node() {
     shift
   fi
   if [ -n "${1:-}" ]; then
-    echo "Usage: provider-node update [--automatic]" >&2
+    echo "Usage: wokey-node update [--automatic]" >&2
     exit 64
   fi
   ensure_node
@@ -309,10 +309,14 @@ update_node() {
 
 uninstall_node() {
   purge_data="0"
+  if [ "$#" -gt 1 ]; then
+    echo "Usage: wokey-node uninstall [--purge]" >&2
+    exit 64
+  fi
   if [ "${1:-}" = "--purge" ]; then
     purge_data="1"
   elif [ -n "${1:-}" ]; then
-    echo "Usage: provider-node uninstall [--purge]" >&2
+    echo "Usage: wokey-node uninstall [--purge]" >&2
     exit 64
   fi
 
@@ -395,7 +399,128 @@ print_cli_status() {
   fi
 }
 
-case "${1:-menu}" in
+# Service commands change the machine (restart, upgrade, remove), so they must
+# never run when the caller only asked how to use them, for example
+# `wokey-node uninstall --help`.
+is_service_command() {
+  case "${1:-}" in
+    serve|open|start|restart|update|uninstall|status|logs|version|doctor)
+      return 0
+      ;;
+  esac
+  return 1
+}
+
+wants_help() {
+  for arg in "$@"; do
+    case "${arg}" in
+      --help|-h)
+        return 0
+        ;;
+    esac
+  done
+  return 1
+}
+
+command_usage() {
+  case "$1" in
+    serve)
+      echo "Usage: wokey-node serve"
+      echo
+      echo "Run Provider Node in the foreground. The LaunchAgent runs this;"
+      echo "you normally do not need to run it by hand."
+      ;;
+    open)
+      echo "Usage: wokey-node open"
+      echo
+      echo "Open the local console in the default browser."
+      ;;
+    start|restart)
+      echo "Usage: wokey-node restart"
+      echo
+      echo "Start or restart the background service. start is an alias."
+      ;;
+    update)
+      echo "Usage: wokey-node update"
+      echo
+      echo "Download the latest Provider Node runtime and restart the service."
+      ;;
+    uninstall)
+      echo "Usage: wokey-node uninstall [--purge]"
+      echo
+      echo "Remove the background service and the Provider Node runtime. User data is kept."
+      echo
+      echo "Options:"
+      echo "  --purge  Also delete local data, including the node binding and stored"
+      echo "           credentials, at: ${DEFAULT_DATA_DIR}"
+      ;;
+    status)
+      echo "Usage: wokey-node status"
+      echo
+      echo "Show the service state, the console URL, and the node status."
+      ;;
+    logs)
+      echo "Usage: wokey-node logs"
+      echo
+      echo "Print recent service logs. Set PROVIDER_NODE_LOG_LINES to change how many lines."
+      ;;
+    version)
+      echo "Usage: wokey-node version"
+      echo
+      echo "Print the installed Provider Node version."
+      ;;
+    doctor)
+      echo "Usage: wokey-node doctor"
+      echo
+      echo "Print resolved paths for troubleshooting."
+      ;;
+  esac
+}
+
+reject_extra_args() {
+  command_name="$1"
+  shift
+  if [ "$#" -gt 0 ]; then
+    echo "wokey-node ${command_name}: unexpected argument: $1" >&2
+    echo >&2
+    command_usage "${command_name}" >&2
+    exit 64
+  fi
+}
+
+COMMAND="${1:-menu}"
+if [ "$#" -gt 0 ]; then
+  shift
+fi
+
+case "${COMMAND}" in
+  help|--help|-h)
+    if is_service_command "${1:-}"; then
+      command_usage "$1"
+      exit 0
+    fi
+    ;;
+  *)
+    if is_service_command "${COMMAND}" && wants_help "$@"; then
+      command_usage "${COMMAND}"
+      exit 0
+    fi
+    ;;
+esac
+
+# update and uninstall validate their own options; every other service command
+# takes no arguments.
+case "${COMMAND}" in
+  update|uninstall)
+    ;;
+  *)
+    if is_service_command "${COMMAND}"; then
+      reject_extra_args "${COMMAND}" "$@"
+    fi
+    ;;
+esac
+
+case "${COMMAND}" in
   serve)
     serve
     ;;
@@ -406,11 +531,9 @@ case "${1:-menu}" in
     restart_service
     ;;
   update)
-    shift
     update_node "$@"
     ;;
   uninstall)
-    shift
     uninstall_node "$@"
     ;;
   status)
@@ -422,13 +545,12 @@ case "${1:-menu}" in
     service_logs
     ;;
   menu)
-    auth_cli menu
+    auth_cli menu "$@"
     ;;
   add|bind|list|scan|import|authorize|login|paste|help|--help|-h)
-    auth_cli "$@"
+    auth_cli "${COMMAND}" "$@"
     ;;
   auth)
-    shift
     auth_cli "$@"
     ;;
   version)
@@ -446,7 +568,8 @@ case "${1:-menu}" in
     echo "console=http://${PROVIDER_CONSOLE_HOST}:${PROVIDER_CONSOLE_PORT}/"
     ;;
   *)
-    echo "Usage: provider-node [menu|serve|open|start|restart|update|uninstall|status|logs|add|bind|list|import|login|paste|version|doctor]" >&2
+    echo "Usage: wokey-node [menu|serve|open|start|restart|update|uninstall|status|logs|add|bind|list|import|login|paste|version|doctor]" >&2
+    echo "Run wokey-node <command> --help for details on a service command." >&2
     exit 64
     ;;
 esac

@@ -18,6 +18,8 @@ project aims to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   them no room for any bulk session.
 
 ### Added
+- Allow official exit to `open.douyin.com` for Jimeng Douyin OAuth QR cookie
+  authorization. Exact host only.
 - Allow official exit to `openrouter.ai` so OpenRouter API keys can be hosted.
   Exact host only.
 - Allow official exit to `aiplatform.googleapis.com` so Google Vertex AI API
@@ -36,6 +38,12 @@ project aims to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   connects also carry the last attempted address.
 
 ### Fixed
+- `wokey-node <command> --help` (or `-h`) now prints that command's usage and
+  changes nothing. Before, the service wrappers ignored everything after the
+  command, so `wokey-node uninstall-service --help` removed the service and,
+  on Linux and Windows, `wokey-node update --help` reinstalled the node.
+  `wokey-node help <command>` works too, and commands that take no arguments
+  now reject extra ones with exit code 64 instead of running.
 - Fix `wokey-node update` on macOS failing with `invalid bundle`. Releases
   now publish a Sigstore protobuf bundle (older updaters still require it), and
   the macOS runtime updater verifies the HTTPS release checksums plus the

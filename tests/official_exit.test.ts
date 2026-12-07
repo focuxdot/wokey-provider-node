@@ -181,6 +181,9 @@ describe('isOfficialExitHostAllowed', () => {
     expect(isOfficialExitHostAllowed('tos-d-x-lf.snssdk.com', defaults)).toBe(true);
     expect(isOfficialExitHostAllowed('tos-lq-x.bytedancevod.com', defaults)).toBe(true);
     expect(isOfficialExitHostAllowed('p3-sign.doubao-static.com.byteimg.com', defaults)).toBe(true);
+    expect(isOfficialExitHostAllowed('open.douyin.com', defaults)).toBe(true);
+    expect(isOfficialExitHostAllowed('api.douyin.com', defaults)).toBe(false);
+    expect(isOfficialExitHostAllowed('open.douyin.com.evil.example', defaults)).toBe(false);
     expect(isOfficialExitHostAllowed('jimeng.jianying.com.evil.example', defaults)).toBe(false);
     expect(isOfficialExitHostAllowed('notbyted.org', defaults)).toBe(false);
     expect(isOfficialExitHostAllowed('notbytedanceapi.com', defaults)).toBe(false);
