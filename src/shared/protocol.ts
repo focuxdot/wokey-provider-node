@@ -76,14 +76,6 @@ export interface OfficialExitHealth {
   reasonCodes: string[];
 }
 
-export const JIMENG_AUTH_CONTROL_PROTOCOL_VERSION = 1;
-export type JimengAuthControlProtocolVersion = typeof JIMENG_AUTH_CONTROL_PROTOCOL_VERSION;
-export const JIMENG_CLI_INSTALL_PROTOCOL_VERSION = 1;
-export type JimengCliInstallProtocolVersion = typeof JIMENG_CLI_INSTALL_PROTOCOL_VERSION;
-export const JIMENG_VIDEO_CONTROL_PROTOCOL_VERSION = 2;
-export type JimengVideoControlProtocolVersion = typeof JIMENG_VIDEO_CONTROL_PROTOCOL_VERSION;
-export const JIMENG_USAGE_CONTROL_PROTOCOL_VERSION = 1;
-export type JimengUsageControlProtocolVersion = typeof JIMENG_USAGE_CONTROL_PROTOCOL_VERSION;
 export const CURSOR_AUTH_CONTROL_PROTOCOL_VERSION = 1;
 export type CursorAuthControlProtocolVersion = typeof CURSOR_AUTH_CONTROL_PROTOCOL_VERSION;
 export const PROVIDER_OAUTH_EGRESS_CONTROL_PROTOCOL_VERSION = 1;
@@ -105,24 +97,6 @@ export interface ProviderNodeControlCapabilities {
     protocolVersions: CursorAuthControlProtocolVersion[];
     implementation: 'native_oauth';
     implementationVersion: string;
-  };
-  jimengCliInstall?: {
-    protocolVersions: JimengCliInstallProtocolVersion[];
-  };
-  jimengAuth?: {
-    protocolVersions: JimengAuthControlProtocolVersion[];
-    cliVersion: string;
-  };
-  jimengVideo?: {
-    protocolVersions: JimengVideoControlProtocolVersion[];
-    cliVersion: string;
-    generationModes: Array<'text_to_video' | 'image_to_video' | 'first_last_frames' | 'multimodal_reference'>;
-    upstreamModelVersions: string[];
-    resolutions: string[];
-  };
-  jimengUsage?: {
-    protocolVersions: JimengUsageControlProtocolVersion[];
-    cliVersion: string;
   };
 }
 
@@ -386,16 +360,6 @@ export interface PlatformDrainAck {
   nodeId: string;
 }
 
-export interface PlatformJimengAuthStart {
-  type: 'platform.jimeng_auth_start';
-  protocolVersion: JimengAuthControlProtocolVersion;
-  requestId: string;
-  flowId: string;
-  providerId: string;
-  nodeId: string;
-  deadlineMs: number;
-}
-
 /** Runs the console's Antigravity browser authorization for a Platform dashboard start. */
 export interface PlatformAntigravityBrowserAuthStart {
   type: 'platform.antigravity_browser_auth_start';
@@ -421,213 +385,6 @@ export interface ProviderAntigravityBrowserAuthFailed {
   flowId?: string;
   errorCode: string;
   message?: string;
-}
-
-export interface PlatformJimengAuthCancel {
-  type: 'platform.jimeng_auth_cancel';
-  protocolVersion: JimengAuthControlProtocolVersion;
-  requestId: string;
-  flowId: string;
-  nodeId: string;
-}
-
-export interface ProviderJimengAuthStarted {
-  type: 'provider.jimeng_auth_started';
-  protocolVersion: JimengAuthControlProtocolVersion;
-  requestId: string;
-  flowId: string;
-  nodeId: string;
-  verificationUri: string;
-  verificationUriComplete?: string;
-  userCode: string;
-  expiresAt: string;
-}
-
-export interface ProviderJimengAuthCompleted {
-  type: 'provider.jimeng_auth_completed';
-  protocolVersion: JimengAuthControlProtocolVersion;
-  requestId: string;
-  flowId: string;
-  nodeId: string;
-  encodedCredentialBundle: string;
-}
-
-export type JimengAuthFailureStage =
-  | 'launch'
-  | 'device_authorization'
-  | 'user_authorization'
-  | 'credential_validation'
-  | 'credential_capture'
-  | 'cleanup';
-
-export interface ProviderJimengAuthFailed {
-  type: 'provider.jimeng_auth_failed';
-  protocolVersion: JimengAuthControlProtocolVersion;
-  requestId: string;
-  flowId: string;
-  nodeId: string;
-  stage: JimengAuthFailureStage;
-  errorCode: string;
-  retryable: boolean;
-  command?: 'relogin' | 'checklogin' | 'user_credit';
-  exitCode?: number;
-  diagnostic?: string;
-}
-
-export interface PlatformJimengCliInstall {
-  type: 'platform.jimeng_cli_install';
-  protocolVersion: JimengCliInstallProtocolVersion;
-  requestId: string;
-  providerId: string;
-  nodeId: string;
-}
-
-export interface ProviderJimengCliInstallCompleted {
-  type: 'provider.jimeng_cli_install_completed';
-  protocolVersion: JimengCliInstallProtocolVersion;
-  requestId: string;
-  nodeId: string;
-  cliVersion: string;
-}
-
-export interface ProviderJimengCliInstallFailed {
-  type: 'provider.jimeng_cli_install_failed';
-  protocolVersion: JimengCliInstallProtocolVersion;
-  requestId: string;
-  nodeId: string;
-  errorCode: string;
-  retryable: boolean;
-}
-
-export interface PlatformJimengUsageRefresh {
-  type: 'platform.jimeng_usage_refresh';
-  protocolVersion: JimengUsageControlProtocolVersion;
-  requestId: string;
-  providerId: string;
-  nodeId: string;
-  credentialBindingId: string;
-  deadlineMs: number;
-  encodedCredentialBundle: string;
-}
-
-export interface PlatformJimengUsageCancel {
-  type: 'platform.jimeng_usage_cancel';
-  protocolVersion: JimengUsageControlProtocolVersion;
-  requestId: string;
-  nodeId: string;
-  credentialBindingId: string;
-}
-
-export interface ProviderJimengUsageCompleted {
-  type: 'provider.jimeng_usage_completed';
-  protocolVersion: JimengUsageControlProtocolVersion;
-  requestId: string;
-  nodeId: string;
-  credentialBindingId: string;
-  totalCredit: number;
-  checkedAt: string;
-  encodedCredentialBundle: string;
-}
-
-export interface ProviderJimengUsageFailed {
-  type: 'provider.jimeng_usage_failed';
-  protocolVersion: JimengUsageControlProtocolVersion;
-  requestId: string;
-  nodeId: string;
-  credentialBindingId: string;
-  errorCode: string;
-  retryable: boolean;
-}
-
-export interface PlatformJimengVideoExecute {
-  type: 'platform.jimeng_video_execute';
-  protocolVersion: JimengVideoControlProtocolVersion;
-  requestId: string;
-  videoJobId: string;
-  providerId: string;
-  nodeId: string;
-  deadlineMs: number;
-  encodedCredentialBundle: string;
-  operation:
-    | {
-        type: 'submit';
-        mode: 'text_to_video' | 'image_to_video' | 'first_last_frames' | 'multimodal_reference';
-        modelVersion: string;
-        prompt: string;
-        durationSeconds: number;
-        ratio?: string;
-        resolution: string;
-        mediaInputs: Array<{
-          id: string;
-          kind: 'image' | 'video' | 'audio';
-          role?: 'first_frame' | 'last_frame' | 'reference';
-          filename: string;
-          contentType: string;
-          bytes: number;
-          sha256: string;
-          downloadUrl: string;
-        }>;
-      }
-    | {
-        type: 'query';
-        submitId: string;
-        encodedTaskStateBundle: string;
-        artifactUpload: { url: string; maxBytes: number };
-      };
-}
-
-export interface PlatformJimengVideoCancel {
-  type: 'platform.jimeng_video_cancel';
-  protocolVersion: JimengVideoControlProtocolVersion;
-  requestId: string;
-  videoJobId: string;
-  nodeId: string;
-}
-
-export interface ProviderJimengVideoCompleted {
-  type: 'provider.jimeng_video_completed';
-  protocolVersion: JimengVideoControlProtocolVersion;
-  requestId: string;
-  videoJobId: string;
-  nodeId: string;
-  operation: 'submit' | 'query';
-  submitId: string;
-  reusedSubmission: boolean;
-  encodedTaskStateBundle: string;
-  encodedCredentialBundle?: string;
-  credentialChanged: boolean;
-  upstreamResult: Record<string, unknown>;
-  outputArtifact?: { contentType: 'video/mp4'; bytes: number; sha256: string };
-}
-
-export type JimengVideoFailureStage =
-  | 'validation'
-  | 'receipt'
-  | 'credential_injection'
-  | 'media_transfer'
-  | 'task_state_restore'
-  | 'cli_execution'
-  | 'task_state_capture'
-  | 'credential_capture'
-  | 'cleanup';
-
-export interface ProviderJimengVideoFailed {
-  type: 'provider.jimeng_video_failed';
-  protocolVersion: JimengVideoControlProtocolVersion;
-  requestId: string;
-  videoJobId: string;
-  nodeId: string;
-  operation: 'submit' | 'query';
-  stage: JimengVideoFailureStage;
-  errorCode: string;
-  retryable: boolean;
-  submissionUnknown: boolean;
-  diagnostic?: {
-    exitCode?: number;
-    exitSignal?: string;
-    stderrBytes?: number;
-    stderrSha256?: string;
-  };
 }
 
 // Only the fields the node actually consumes to open and bound the relay socket.
@@ -731,18 +488,11 @@ export type ProviderToPlatformMessage =
   | ProviderCredentialMirrorUpdate
   | ProviderCredentialDataChannelIdle
   | ProviderCredentialDataChannelIdleRequest
-  | ProviderJimengAuthStarted
-  | ProviderJimengAuthCompleted
-  | ProviderJimengAuthFailed
   | ProviderAntigravityBrowserAuthStarted
   | ProviderAntigravityBrowserAuthFailed
   | ProviderCursorAuthStarted
   | ProviderCursorAuthCompleted
   | ProviderCursorAuthFailed
-  | ProviderJimengCliInstallCompleted
-  | ProviderJimengCliInstallFailed
-  | ProviderJimengUsageCompleted
-  | ProviderJimengUsageFailed
   | OfficialExitOpenResponse
   | OfficialExitDataFrame
   | OfficialExitClose
@@ -754,14 +504,9 @@ export type PlatformToProviderMessage =
   | PlatformCredentialDataChannelOpen
   | PlatformCredentialRefreshHint
   | PlatformUpgradeAvailable
-  | PlatformJimengAuthStart
-  | PlatformJimengAuthCancel
   | PlatformAntigravityBrowserAuthStart
   | PlatformCursorAuthStart
   | PlatformCursorAuthCancel
-  | PlatformJimengCliInstall
-  | PlatformJimengUsageRefresh
-  | PlatformJimengUsageCancel
   | OfficialExitOpenRequest
   | OfficialExitDataFrame
   | OfficialExitClose;

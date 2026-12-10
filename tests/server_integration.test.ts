@@ -12,7 +12,6 @@ let mergeConfigPatch: (current: ProviderNodeConfig, patch: Partial<ProviderNodeC
 let parseJsonResponse: <T>(response: Response) => Promise<T>;
 let dir: string;
 const originalHome = process.env.HOME;
-const originalDreaminaCliPath = process.env.DREAMINA_CLI_PATH;
 
 beforeAll(async () => {
   // Import the server without binding a port or starting the outbound bridge.
@@ -20,10 +19,7 @@ beforeAll(async () => {
   process.env.PROVIDER_NODE_NO_AUTOSTART = '1';
   process.env.PROVIDER_CONFIG_PATH = join(dir, 'provider-node.json');
   process.env.LOG_LEVEL = 'silent';
-  // Keep CLI discovery hermetic even when the developer machine has the
-  // official Dreamina CLI installed in its default path.
   process.env.HOME = dir;
-  delete process.env.DREAMINA_CLI_PATH;
   const mod = await import('../src/provider-node/server.js');
   app = mod.app;
   mergeConfigPatch = mod.mergeConfigPatch;
@@ -35,8 +31,6 @@ afterAll(async () => {
   await app.close();
   if (originalHome === undefined) delete process.env.HOME;
   else process.env.HOME = originalHome;
-  if (originalDreaminaCliPath === undefined) delete process.env.DREAMINA_CLI_PATH;
-  else process.env.DREAMINA_CLI_PATH = originalDreaminaCliPath;
   rmSync(dir, { recursive: true, force: true });
 });
 
@@ -61,11 +55,10 @@ describe('console routes', () => {
     expect(res.body).toContain('antigravityBrowserOpened');
     expect(res.body).toContain('startWorkBuddyOAuth');
     expect(res.body).toContain('workbuddyOAuthTitle');
-    expect(res.body).toContain('startJimengAuthorization:');
-    expect(res.body).toContain('installJimengCli:');
-    expect(res.body).toContain('cancelJimengAuthorization:');
-    expect(res.body).toContain('id="jimengInstallButton"');
-    expect(res.body).toContain('id="jimengAuthorizationLink"');
+    expect(res.body).toContain('workbuddyAuthorizeIntl');
+    expect(res.body).not.toContain('startJimengAuthorization:');
+    expect(res.body).not.toContain('installJimengCli:');
+    expect(res.body).not.toContain('id="jimengInstallButton"');
     expect(res.body).toContain('toggleSettingsMenu:');
     expect(res.body).toContain('requestUninstallNode:');
   });
@@ -76,14 +69,7 @@ describe('console routes', () => {
     const body = JSON.parse(res.body);
     expect(body.config.providerNodeSecret).toBe('***');
     expect(body.xai).toEqual({});
-    expect(body.jimeng).toMatchObject({
-      available: false,
-      configured: false,
-      install: {
-        supported: true,
-        status: 'idle',
-      },
-    });
+    expect(body.jimeng).toBeUndefined();
   });
 
   it('GET /api/config never returns raw secrets', async () => {
@@ -92,7 +78,7 @@ describe('console routes', () => {
     expect(res.body).not.toContain('dev-provider-secret');
   });
 
-  it('exposes Jimeng flow routes but requires a bound node', async () => {
+  it('does not expose retired local Jimeng CLI routes', async () => {
     const token = await csrfToken();
     const start = await app.inject({
       method: 'POST',
@@ -100,23 +86,14 @@ describe('console routes', () => {
       headers: { host: HOST, 'content-type': 'application/json', 'x-wokey-csrf': token },
       payload: {},
     });
-    const status = await app.inject({
-      method: 'GET',
-      url: '/api/oauth/jimeng/flow-1/status',
-      headers: { host: HOST },
-    });
-    const cancel = await app.inject({
+    const install = await app.inject({
       method: 'POST',
-      url: '/api/oauth/jimeng/flow-1/cancel',
+      url: '/api/jimeng/cli/install',
       headers: { host: HOST, 'content-type': 'application/json', 'x-wokey-csrf': token },
       payload: {},
     });
-    expect([start, status, cancel].map((response) => response.statusCode)).toEqual([400, 400, 400]);
-    expect([start, status, cancel].map((response) => JSON.parse(response.body).error)).toEqual([
-      'node_not_bound',
-      'node_not_bound',
-      'node_not_bound',
-    ]);
+    expect(start.statusCode).toBe(404);
+    expect(install.statusCode).toBe(404);
   });
 
   it('guards Codex device polling against stale overlapping results', () => {
@@ -155,19 +132,6 @@ describe('console routes', () => {
     expect(script).toContain("previousAuthorization?.status === 'pending'");
     expect(script).toContain('await loadCredentials(true)');
     expect(script).toContain('if (document.hidden)');
-  });
-
-  it('keeps Jimeng authorization local-console state isolated and cancellable', () => {
-    const script = readFileSync(new URL('../web/console/app.js', import.meta.url), 'utf8');
-
-    expect(script).toContain('let activeJimengFlow = null;');
-    expect(script).toContain('let jimengPollRunId = 0;');
-    expect(script).toContain('function startJimengPolling()');
-    expect(script).toContain('async function cancelJimengAuthorization()');
-    expect(script).toContain('target.opener = null');
-    expect(script).toContain("authorizationLink.classList.remove('hidden')");
-    expect(script).toContain("status.classList.toggle('warning', !available)");
-    expect(script).toContain("t('jimengAuthorizationSucceeded')");
   });
 
   it('refreshes the console CSRF token once after a stale-token response', () => {

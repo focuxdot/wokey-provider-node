@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import { chmodSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer, type Server as HttpServer } from 'node:http';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Fastify from 'fastify';
 import { getEnv, getEnvNumber } from '../shared/env.js';
@@ -20,8 +20,6 @@ import { readUpgradeState, type UpgradeState } from './upgrade-state.js';
 import {
   defaultConfig,
   applyRuntimeBuildInfo,
-  decryptProviderNodeLocalSecret,
-  encryptProviderNodeLocalSecret,
   loadConfig,
   platformBindAttemptUrls,
   redactConfig,
@@ -32,10 +30,6 @@ import {
 } from './config.js';
 import { ProviderBridge, type ProviderBridgeOptions } from './bridge.js';
 import { currentProviderNodeRuntimeIdentity } from './runtime-identity.js';
-import { AsyncMutex } from './single-flight.js';
-import { detectDreaminaCli, JimengAuthorizationHandler, type DreaminaCliDescriptor } from './jimeng-auth.js';
-import { DreaminaCliInstallError, DreaminaCliInstaller } from './jimeng-cli-installer.js';
-import { JimengVideoHandler } from './jimeng-video.js';
 import { applyClaudeCodeMetadataToOAuth, importClaudeCodeOAuth } from './claude-code-auth.js';
 import { defaultCodexAuthJsonPath, importCodexAuthJson, resolveCodexAuthJsonPath } from './codex-auth-json.js';
 import { inferManualReauthorizationCredentialIdFromPlatformCredentials } from './credential-reauthorization.js';
@@ -404,70 +398,6 @@ function reportPersistedUpgradeState(state: UpgradeState | undefined = readUpgra
   });
 }
 
-const jimengCredentialLease = new AsyncMutex();
-const dreaminaCliInstaller = new DreaminaCliInstaller({ configuredPath: getEnv('DREAMINA_CLI_PATH', '') });
-let dreaminaCli = detectDreaminaCli(getEnv('DREAMINA_CLI_PATH', ''));
-
-function createJimengRuntime(cli: DreaminaCliDescriptor | undefined): {
-  authorization?: JimengAuthorizationHandler;
-  video?: JimengVideoHandler;
-} {
-  if (!cli) return {};
-  return {
-    authorization: new JimengAuthorizationHandler({
-      cli,
-      withCredentialLease: (operation) => jimengCredentialLease.run(operation),
-      prepareCommandHome: (homeDir) => dreaminaCliInstaller.prepareCommandHome(homeDir),
-      getIdentity: () => ({ nodeId: config.nodeId, providerId: config.providerId }),
-    }),
-    video: new JimengVideoHandler({
-      cli,
-      withCredentialLease: (operation) => jimengCredentialLease.run(operation),
-      allowedTransferOrigins: jimengVideoTransferOrigins(
-        config.platformWsUrl,
-        getEnv('JIMENG_VIDEO_TRANSFER_ORIGINS', ''),
-      ),
-      receiptsDirectory: join(dirname(CONFIG_PATH), 'jimeng-video-receipts'),
-      sealReceipt: (value) => encryptProviderNodeLocalSecret(CONFIG_PATH, value),
-      openReceipt: (value) => {
-        if (!value.startsWith('enc:v1:')) throw new Error('jimeng_video_receipt_encryption_required');
-        return decryptProviderNodeLocalSecret(CONFIG_PATH, value);
-      },
-      getIdentity: () => ({ nodeId: config.nodeId, providerId: config.providerId }),
-    }),
-  };
-}
-
-let { authorization: jimengAuthorization, video: jimengVideo } = createJimengRuntime(dreaminaCli);
-
-function jimengVideoTransferOrigins(platformWsUrl: string, configured: string): string[] {
-  const explicit = configured
-    .split(',')
-    .map((value) => value.trim())
-    .filter(Boolean);
-  if (explicit.length) return explicit;
-  const url = new URL(platformWsUrl);
-  url.protocol = url.protocol === 'wss:' ? 'https:' : 'http:';
-  return [url.origin];
-}
-
-async function installDreaminaCliAndActivate(): Promise<{ cliVersion: string }> {
-  if (jimengAuthorization && dreaminaCli) return { cliVersion: dreaminaCli.version };
-  const installed = await dreaminaCliInstaller.install();
-  const detected = detectDreaminaCli(installed.path);
-  if (!detected) throw new DreaminaCliInstallError('jimeng_cli_install_validation_failed');
-  dreaminaCli = detected;
-  const runtime = createJimengRuntime(detected);
-  jimengAuthorization = runtime.authorization;
-  jimengVideo = runtime.video;
-  bridge.setJimengHandlers(runtime);
-  app.log.info(
-    { cliVersion: detected.version, bytes: installed.bytes, sha256: installed.sha256 },
-    'Jimeng CLI installed and activated',
-  );
-  return { cliVersion: detected.version };
-}
-
 const antigravityBrowserAuth: NonNullable<ProviderBridgeOptions['antigravityBrowserAuth']> = {
   start(message, emit) {
     const base = { protocolVersion: message.protocolVersion, requestId: message.requestId, nodeId: config.nodeId };
@@ -502,10 +432,7 @@ const bridge = new ProviderBridge(() => config, {
     scheduleCodexAuthJsonMirrorCheck(1_000);
     reportPersistedUpgradeState();
   },
-  jimengAuthorization,
   antigravityBrowserAuth,
-  jimengVideo,
-  jimengCliInstall: dreaminaCliInstaller.status().supported ? { install: installDreaminaCliAndActivate } : undefined,
   onPlatformCredentialRefreshHint: handlePlatformCredentialRefreshHint,
   onPlatformUpgradeAvailable: async (msg: PlatformUpgradeAvailable) => {
     if (config.autoUpdate === false) {
@@ -539,16 +466,6 @@ app.get('/bind', async (_request, reply) => {
   reply.type('text/html; charset=utf-8').send(page());
 });
 
-function publicJimengStatus() {
-  return {
-    available: Boolean(jimengAuthorization),
-    configured: Boolean(getEnv('DREAMINA_CLI_PATH', '')),
-    cliVersion: dreaminaCli?.version,
-    errorCode: getEnv('DREAMINA_CLI_PATH', '') && !dreaminaCli ? 'jimeng_cli_unavailable' : undefined,
-    install: dreaminaCliInstaller.status(),
-  };
-}
-
 app.get('/api/status', async () => ({
   bridge: {
     ...bridge.state,
@@ -574,27 +491,11 @@ app.get('/api/status', async () => ({
   xai: {
     deviceAuthorization: currentXaiDeviceAuthorization,
   },
-  jimeng: publicJimengStatus(),
 }));
 
 app.get('/api/csrf', async () => ({ ok: true, token: CONSOLE_CSRF_TOKEN }));
 
 app.get('/api/config', async () => redactConfig(config));
-
-app.post('/api/jimeng/cli/install', async () => {
-  try {
-    await installDreaminaCliAndActivate();
-    return { ok: true, jimeng: publicJimengStatus() };
-  } catch (error) {
-    if (error instanceof DreaminaCliInstallError) {
-      throw new ProviderNodeError(error.code, error.code, {
-        statusCode: error.code === 'jimeng_cli_install_unsupported' ? 409 : 502,
-        retryable: error.retryable,
-      });
-    }
-    throw error;
-  }
-});
 
 app.post('/api/config', async (request, reply) => {
   const patch = request.body as Partial<ProviderNodeConfig>;
@@ -748,71 +649,6 @@ app.get('/api/platform/credentials', async (_request, reply) => {
   });
   const data = await parseJsonResponse<{ data?: unknown[] }>(response);
   return { ok: true, data: Array.isArray(data.data) ? data.data : [] };
-});
-
-app.post('/api/oauth/jimeng/start', async (_request, reply) => {
-  if (!isNodeBound(config)) {
-    reply.code(400);
-    return { ok: false, error: 'node_not_bound' };
-  }
-  if (!jimengAuthorization) {
-    reply.code(409);
-    return {
-      ok: false,
-      error: dreaminaCli ? 'jimeng_auth_not_supported' : 'jimeng_cli_unavailable',
-    };
-  }
-  await assertPlatformBindingIsUsable();
-  const response = await fetchPlatform(platformHttpUrl(config.platformWsUrl, '/internal/provider/jimeng/oauth/start'), {
-    method: 'POST',
-    headers: {
-      ...providerCredentialHeaders(),
-      'content-type': 'application/json',
-    },
-    body: '{}',
-  });
-  return parseJsonResponse<Record<string, unknown>>(response);
-});
-
-app.get('/api/oauth/jimeng/:flowId/status', async (request, reply) => {
-  if (!isNodeBound(config)) {
-    reply.code(400);
-    return { ok: false, error: 'node_not_bound' };
-  }
-  const flowId = boundedJimengFlowId((request.params as { flowId?: unknown }).flowId);
-  if (!flowId) {
-    reply.code(400);
-    return { ok: false, error: 'jimeng_auth_flow_not_found' };
-  }
-  const response = await fetchPlatform(
-    platformHttpUrl(config.platformWsUrl, `/internal/provider/jimeng/oauth/${encodeURIComponent(flowId)}/status`),
-    { headers: providerCredentialHeaders() },
-  );
-  return parseJsonResponse<Record<string, unknown>>(response);
-});
-
-app.post('/api/oauth/jimeng/:flowId/cancel', async (request, reply) => {
-  if (!isNodeBound(config)) {
-    reply.code(400);
-    return { ok: false, error: 'node_not_bound' };
-  }
-  const flowId = boundedJimengFlowId((request.params as { flowId?: unknown }).flowId);
-  if (!flowId) {
-    reply.code(400);
-    return { ok: false, error: 'jimeng_auth_flow_not_found' };
-  }
-  const response = await fetchPlatform(
-    platformHttpUrl(config.platformWsUrl, `/internal/provider/jimeng/oauth/${encodeURIComponent(flowId)}/cancel`),
-    {
-      method: 'POST',
-      headers: {
-        ...providerCredentialHeaders(),
-        'content-type': 'application/json',
-      },
-      body: '{}',
-    },
-  );
-  return parseJsonResponse<Record<string, unknown>>(response);
 });
 
 app.get('/api/platform/binding-status', async (): Promise<PlatformBindingStatus> => {
@@ -1017,8 +853,13 @@ app.post('/api/oauth/xai/device/poll', async (request) => {
   return { ok: result.status === 'pending' || result.status === 'succeeded', ...result };
 });
 
-app.post('/api/oauth/workbuddy/start', async () => {
-  const flow = await startPlatformOAuth<PlatformOAuthBrowserStart>('workbuddy', { flow: 'browser' });
+app.post('/api/oauth/workbuddy/start', async (request) => {
+  const body = (request.body ?? {}) as { edition?: string; domain?: string };
+  const flow = await startPlatformOAuth<PlatformOAuthBrowserStart>('workbuddy', {
+    flow: 'browser',
+    ...(body.edition ? { edition: body.edition } : {}),
+    ...(body.domain ? { domain: body.domain } : {}),
+  });
   return { ok: true, ...flow };
 });
 
@@ -1777,10 +1618,6 @@ function providerCredentialHeaders(): Record<string, string> {
     'x-provider-node-id': config.nodeId,
     'x-provider-node-secret': config.providerNodeSecret,
   };
-}
-
-function boundedJimengFlowId(value: unknown): string {
-  return typeof value === 'string' && /^[A-Za-z0-9_-]{1,256}$/.test(value) ? value : '';
 }
 
 // Derive a Platform HTTP(S) endpoint from the bridge ws(s) URL, at the given path.

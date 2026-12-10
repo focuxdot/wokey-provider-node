@@ -18,8 +18,21 @@ project aims to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   them no room for any bulk session.
 
 ### Added
+- Allow official exit to `www.workbuddy.ai` for WorkBuddy International accounts
+  (alongside `www.workbuddy.cn`), and support authorizing WorkBuddy International
+  from the node console. Exact host only.
+- Allow official exit to `*.capcut.com`, `*.capcutapi.com`, `*.capcutapi.us`,
+  `*.capcutcdn.com`, `*.capcutcdn-us.com`, `*.ibyteimg.com`, `*.ibytedtos.com`,
+  `*.byteplusapi.com`, `*.byteoversea.com`, and `*.bytevcloudapi.com` for
+  Dreamina International (SG/US) OAuth / Canvas CLI and Cookie credentials.
 - Allow official exit to `open.douyin.com` for Jimeng Douyin OAuth QR cookie
   authorization. Exact host only.
+
+### Removed
+- Remove local Jimeng / Dreamina CLI installation, keychain credential
+  capture, local video execution, and local console Jimeng CLI authorization
+  from Provider Node. All Jimeng and Dreamina traffic now flows strictly as
+  encrypted official-exit tunnels initiated by Wokey Platform.
 - Allow official exit to `openrouter.ai` so OpenRouter API keys can be hosted.
   Exact host only.
 - Allow official exit to `aiplatform.googleapis.com` so Google Vertex AI API

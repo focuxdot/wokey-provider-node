@@ -125,7 +125,7 @@ const messages = {
     fix: 'Fix',
     startClaudeOAuth: 'Start Claude OAuth from the manual add area below.',
     addCredentialTitle: 'Add a credential manually (Recommended for personal use and sharing)',
-    addCredentialBody: 'This node can authorize and add multiple Claude / Codex / Grok / Jimeng / Antigravity / WorkBuddy accounts.',
+    addCredentialBody: 'This node can authorize and add multiple Claude / Codex / Grok / Antigravity / WorkBuddy accounts.',
     chooseProvider: 'Choose account type',
     claudeOAuthTitle: 'Claude OAuth authorization',
     claudeOAuthBody: 'Authorize in Claude, then paste the returned URL or code here.',
@@ -168,27 +168,6 @@ const messages = {
     startGrokDeviceCode: 'Authorize in Grok',
     grokDeviceCodeLabel: 'Code to enter on the Grok page',
     grokDeviceCodeHint: 'When Grok asks for the code shown in your terminal, use this code.',
-    jimengOAuthTitle: 'Jimeng account authorization',
-    jimengOAuthBody: 'Authorize through the Jimeng CLI installed on this node.',
-    startJimengAuthorization: 'Authorize in Jimeng',
-    openJimengAuthorization: 'Open authorization page',
-    cancelJimengAuthorization: 'Cancel authorization',
-    jimengUserCodeLabel: 'Jimeng authorization code',
-    jimengCliChecking: 'Checking the Jimeng CLI on this node…',
-    jimengCliReady: 'Jimeng CLI ready:',
-    jimengCliUnavailable: 'The Jimeng CLI is not available on this node. Click Install Jimeng CLI to continue.',
-    installJimengCli: 'Install Jimeng CLI',
-    installingJimengCli: 'Installing Jimeng CLI…',
-    jimengCliInstallStarted: 'Downloading and verifying the official Jimeng CLI (about 30 MB)…',
-    jimengCliInstallSucceeded: 'Jimeng CLI installed. You can authorize the account now.',
-    jimengCliInstallFailed: 'Could not install Jimeng CLI. Check the node network and retry.',
-    jimengCliInstallUnsupported: 'One-click installation is not supported on this system or CPU architecture.',
-    jimengCliInstallIntegrityFailed: 'The downloaded Jimeng CLI failed integrity verification. Nothing was installed.',
-    jimengAuthorizationOpened:
-      'Jimeng authorization is open. Approve access in the browser, then return here; this node will save the credential automatically.',
-    jimengAuthorizationWaiting: 'Waiting for Jimeng browser confirmation…',
-    jimengAuthorizationSucceeded: 'Jimeng authorization succeeded. Credential encrypted and saved on Platform.',
-    jimengAuthorizationCancelled: 'Jimeng authorization was cancelled.',
     antigravityOAuthTitle: 'Google Antigravity OAuth',
     antigravityOAuthBody:
       'Authorize a paid Google AI Pro account. Wokey verifies the Cloud Code project and disables prompt data collection before saving.',
@@ -206,7 +185,8 @@ const messages = {
     devinBrowserOpened: 'Devin sign-in opened. Complete it in the browser; this page will update automatically.',
     workbuddyOAuthTitle: 'WorkBuddy OAuth authorization',
     workbuddyOAuthBody: 'Authorize a WorkBuddy account in the browser. This page will update automatically after approval.',
-    workbuddyAuthorize: 'Authorize in WorkBuddy',
+    workbuddyAuthorize: 'Authorize in WorkBuddy (CN)',
+    workbuddyAuthorizeIntl: 'Authorize in WorkBuddy (Intl)',
     workbuddyBrowserOpened: 'WorkBuddy authorization opened. Complete it in the browser; this page will update automatically.',
     workbuddyCredentialAuthorizedToast: 'WorkBuddy credential authorized and saved on Platform.',
     copyDeviceCode: 'Copy device code',
@@ -302,11 +282,6 @@ const messages = {
       'The vendor does not support this Provider Node\'s network region (for example mainland China). Run the node on a network in a supported region, or configure a proxy egress, then retry.',
     nodeNetworkIntercepted:
       'This Provider Node\'s network intercepted the secure connection to the vendor (commonly a firewall, web filter, proxy, or security software). Allow the vendor domains on this network, or run the node on a different network, then restart authorization.',
-    jimengAuthNotSupported: 'Platform or this Provider Node version does not support local Jimeng authorization yet.',
-    jimengAuthNodeOffline: 'This Provider Node is not connected to Platform. Reconnect it and retry.',
-    jimengAuthStartTimeout: 'Jimeng CLI did not start authorization in time. Retry once, then check the node logs.',
-    jimengCredentialIdentityMissing:
-      'Platform could not read the Jimeng account identity. Update Provider Node and retry.',
     codexAuthJsonUnreadable: 'Codex auth.json could not be read. Check the file path and permissions.',
     codexAuthJsonInvalid: 'Codex auth.json is not valid JSON.',
     codexAuthJsonMissingTokens: 'Codex auth.json is missing its access or refresh token.',
@@ -419,7 +394,7 @@ const messages = {
     fix: '处理',
     startClaudeOAuth: '请在下方手动添加区域开始 Claude OAuth。',
     addCredentialTitle: '手动添加授权凭证（推荐，适合自用与共享）',
-    addCredentialBody: '节点可以授权添加多个不同 Claude / Codex / Grok / 即梦 / Antigravity / WorkBuddy 账号',
+    addCredentialBody: '节点可以授权添加多个不同 Claude / Codex / Grok / Antigravity / WorkBuddy 账号',
     chooseProvider: '选择账号类型',
     claudeOAuthTitle: 'Claude OAuth 授权',
     claudeOAuthBody: '在 Claude 完成授权后，把返回的 URL 或授权码粘贴到这里提交。',
@@ -459,26 +434,6 @@ const messages = {
     startGrokDeviceCode: '去 Grok 授权',
     grokDeviceCodeLabel: 'Grok 页面要输入的代码',
     grokDeviceCodeHint: 'Grok 页面提示“终端上显示的代码”时，请使用这里的代码。',
-    jimengOAuthTitle: '即梦账号授权',
-    jimengOAuthBody: '通过当前节点安装的即梦 CLI 完成授权。',
-    startJimengAuthorization: '去即梦授权',
-    openJimengAuthorization: '打开授权页面',
-    cancelJimengAuthorization: '取消授权',
-    jimengUserCodeLabel: '即梦授权码',
-    jimengCliChecking: '正在检查当前节点的即梦 CLI…',
-    jimengCliReady: '即梦 CLI 已就绪：',
-    jimengCliUnavailable: '当前节点没有可用的即梦 CLI。请点击“安装即梦 CLI”继续。',
-    installJimengCli: '安装即梦 CLI',
-    installingJimengCli: '正在安装即梦 CLI…',
-    jimengCliInstallStarted: '正在下载并校验即梦官方 CLI（约 30 MB）…',
-    jimengCliInstallSucceeded: '即梦 CLI 安装成功，现在可以进行账号授权。',
-    jimengCliInstallFailed: '即梦 CLI 安装失败，请检查节点网络后重试。',
-    jimengCliInstallUnsupported: '当前系统或 CPU 架构暂不支持一键安装。',
-    jimengCliInstallIntegrityFailed: '下载的即梦 CLI 未通过完整性校验，未执行安装。',
-    jimengAuthorizationOpened: '即梦授权页已打开。请在浏览器确认授权；完成后回到本页，节点会自动保存凭证。',
-    jimengAuthorizationWaiting: '正在等待即梦浏览器确认…',
-    jimengAuthorizationSucceeded: '即梦授权成功，凭证已加密保存到 Platform。',
-    jimengAuthorizationCancelled: '即梦授权已取消。',
     antigravityOAuthTitle: 'Google Antigravity OAuth 授权',
     antigravityOAuthBody: '授权付费 Google AI Pro 账号。Wokey 会验证 Cloud Code 项目，并在保存前关闭提示词数据收集。',
     antigravityAuthorize: '使用 Google 授权',
@@ -495,7 +450,8 @@ const messages = {
     devinBrowserOpened: 'Devin 登录页面已打开，完成授权后本页会自动更新。',
     workbuddyOAuthTitle: 'WorkBuddy OAuth 授权',
     workbuddyOAuthBody: '在浏览器中授权 WorkBuddy 账号，完成后本页会自动更新。',
-    workbuddyAuthorize: '在 WorkBuddy 授权',
+    workbuddyAuthorize: '国内版授权 (CN)',
+    workbuddyAuthorizeIntl: '国际版授权 (Intl)',
     workbuddyBrowserOpened: 'WorkBuddy 授权页面已打开，完成授权后本页会自动更新。',
     workbuddyCredentialAuthorizedToast: 'WorkBuddy 凭证已授权并保存到 Platform。',
     copyDeviceCode: '复制设备码',
@@ -574,10 +530,6 @@ const messages = {
     credentialHostNotAllowed: '当前 Provider Node 版本未放行厂商所需域名，请更新节点后重试。',
     vendorRegionUnsupported: '厂商不支持当前 Provider Node 所在网络的地区（如中国大陆）。请把节点部署到受支持地区的网络，或配置代理出口后重试。',
     nodeNetworkIntercepted: '当前 Provider Node 所在网络拦截了到厂商的安全连接（常见于防火墙、上网过滤、代理或安全软件）。请在该网络放行厂商相关域名，或把节点换到其他网络后重新授权。',
-    jimengAuthNotSupported: 'Platform 或当前 Provider Node 版本尚不支持本地即梦授权。',
-    jimengAuthNodeOffline: '当前 Provider Node 未连接 Platform，请恢复连接后重试。',
-    jimengAuthStartTimeout: '即梦 CLI 未能及时启动授权。请重试一次；仍失败时检查节点日志。',
-    jimengCredentialIdentityMissing: 'Platform 无法读取即梦账号身份，请更新 Provider Node 后重试。',
     codexAuthJsonUnreadable: '无法读取 Codex auth.json，请检查文件路径和权限。',
     codexAuthJsonInvalid: 'Codex auth.json 不是有效的 JSON。',
     codexAuthJsonMissingTokens: 'Codex auth.json 缺少访问令牌或刷新令牌。',
@@ -601,8 +553,6 @@ let activeDeviceAuthId = null;
 let activeCodexDeviceCode = null;
 let codexDeviceStartInFlight = false;
 let activeXaiDeviceCode = null;
-let activeJimengFlow = null;
-let jimengInstallInFlight = false;
 let activeProvider = 'claude';
 let activeClaudeOAuth = null;
 let platformCredentials = null;
@@ -620,8 +570,6 @@ let antigravityBrowserStatusRunId = 0;
 let activeWorkBuddyOAuth = null;
 let workbuddyPollTimer = null;
 let workbuddyPollRunId = 0;
-let jimengPollTimer = null;
-let jimengPollRunId = 0;
 let lastCredentialScanAt = null;
 let authScanInFlight = null;
 let consumedLaunchBindingKey = '';
@@ -777,7 +725,6 @@ function applyLocale() {
   });
   refreshStatusText();
   setAuthScanButtonLoading(Boolean(authScanInFlight));
-  renderJimengAvailability();
 }
 
 function closeSettingsMenu() {
@@ -852,7 +799,6 @@ function setLocale(next, event) {
   closeTopMenus();
   applyLocale();
   renderDynamicMeta();
-  renderJimengAvailability();
   if (platformCredentials || localCredentialCandidates)
     renderCredentialGrid(platformCredentials || [], localCredentialCandidates || []);
 }
@@ -984,53 +930,6 @@ function renderDynamicMeta() {
   document.getElementById('syncMeta').textContent = syncAt ? dateLabel(syncAt) : t('notConnected');
 }
 
-function renderJimengAvailability() {
-  const available = Boolean(statusState?.jimeng?.available);
-  const button = document.getElementById('jimengStartButton');
-  const installButton = document.getElementById('jimengInstallButton');
-  const status = document.getElementById('jimengCliStatus');
-  const installSupported = statusState?.jimeng?.install?.supported !== false;
-  const installing = jimengInstallInFlight || statusState?.jimeng?.install?.status === 'installing';
-  if (button) {
-    button.classList.toggle('hidden', !available);
-    button.disabled = !available || Boolean(activeJimengFlow);
-  }
-  if (installButton) {
-    installButton.classList.toggle('hidden', available);
-    installButton.disabled = !installSupported || installing;
-    installButton.textContent = installing ? t('installingJimengCli') : t('installJimengCli');
-  }
-  if (status) {
-    status.textContent = available
-      ? `${t('jimengCliReady')} ${statusState.jimeng.cliVersion || 'unknown'}`
-      : installSupported
-        ? t('jimengCliUnavailable')
-        : t('jimengCliInstallUnsupported');
-    status.classList.toggle('warning', !available);
-  }
-}
-
-async function installJimengCli() {
-  if (jimengInstallInFlight || statusState?.jimeng?.available) return;
-  jimengInstallInFlight = true;
-  renderJimengAvailability();
-  setToast('oauthResult', t('jimengCliInstallStarted'));
-  try {
-    const result = await api('/api/jimeng/cli/install', { method: 'POST', body: '{}' });
-    if (result?.jimeng) statusState.jimeng = result.jimeng;
-    setToast('oauthResult', t('jimengCliInstallSucceeded'), 'success');
-  } catch (error) {
-    setToast('oauthResult', formatApiError(error), 'error');
-  } finally {
-    jimengInstallInFlight = false;
-    try {
-      await refreshStatus(false);
-    } catch (_error) {
-      renderJimengAvailability();
-    }
-  }
-}
-
 async function refreshStatus(autoScan = true) {
   statusState = await api('/api/status');
   if (statusState.binding?.isBound) await refreshPlatformBindingStatus();
@@ -1045,7 +944,6 @@ async function refreshStatus(autoScan = true) {
     if (authScanButton) authScanButton.style.display = 'none';
   }
   renderDynamicMeta();
-  renderJimengAvailability();
   renderXaiAuthorizationStatus(statusState.xai?.deviceAuthorization);
   if (isBound && autoScan) runBoundPageAuthScan(true).catch(() => undefined);
   if (!isBound && statusState.binding?.serverStatus === 'invalid')
@@ -1848,21 +1746,6 @@ const API_ERROR_MESSAGE_KEYS = {
   official_exit_node_offline: 'credentialNodeUnavailable',
   official_exit_unavailable: 'credentialNodeUnavailable',
   official_exit_vendor_not_allowed: 'credentialHostNotAllowed',
-  jimeng_cli_unavailable: 'jimengCliUnavailable',
-  jimeng_cli_install_unsupported: 'jimengCliInstallUnsupported',
-  jimeng_cli_install_integrity_missing: 'jimengCliInstallIntegrityFailed',
-  jimeng_cli_install_checksum_mismatch: 'jimengCliInstallIntegrityFailed',
-  jimeng_cli_install_size_rejected: 'jimengCliInstallIntegrityFailed',
-  jimeng_cli_install_source_rejected: 'jimengCliInstallIntegrityFailed',
-  jimeng_cli_install_validation_failed: 'jimengCliInstallIntegrityFailed',
-  jimeng_cli_install_download_failed: 'jimengCliInstallFailed',
-  jimeng_cli_install_failed: 'jimengCliInstallFailed',
-  jimeng_auth_not_supported: 'jimengAuthNotSupported',
-  jimeng_auth_node_offline: 'jimengAuthNodeOffline',
-  jimeng_auth_node_disconnected: 'jimengAuthNodeOffline',
-  jimeng_auth_start_timeout: 'jimengAuthStartTimeout',
-  jimeng_auth_cancelled: 'jimengAuthorizationCancelled',
-  jimeng_credential_identity_missing: 'jimengCredentialIdentityMissing',
   codex_auth_json_not_found: 'codexMissingReason',
   codex_auth_json_unreadable: 'codexAuthJsonUnreadable',
   codex_auth_json_invalid: 'codexAuthJsonInvalid',
@@ -1942,7 +1825,7 @@ function vendorLabel(vendor) {
 
 function selectProvider(provider) {
   activeProvider = provider;
-  const labels = { claude: 0, codex: 1, grok: 2, jimeng: 3, antigravity: 4, workbuddy: 5, devin: 6 };
+  const labels = { claude: 0, codex: 1, grok: 2, antigravity: 3, workbuddy: 4, devin: 5 };
   document.querySelectorAll('.provider-option').forEach((item, index) => {
     const selected = index === (labels[provider] || 0);
     item.classList.toggle('selected', selected);
@@ -1951,16 +1834,14 @@ function selectProvider(provider) {
   document.getElementById('claudeAuthPanel')?.classList.toggle('hidden', provider !== 'claude');
   document.getElementById('codexAuthPanel')?.classList.toggle('hidden', provider !== 'codex');
   document.getElementById('xaiAuthPanel')?.classList.toggle('hidden', provider !== 'grok');
-  document.getElementById('jimengAuthPanel')?.classList.toggle('hidden', provider !== 'jimeng');
   document.getElementById('antigravityAuthPanel')?.classList.toggle('hidden', provider !== 'antigravity');
   document.getElementById('workbuddyAuthPanel')?.classList.toggle('hidden', provider !== 'workbuddy');
   document.getElementById('devinAuthPanel')?.classList.toggle('hidden', provider !== 'devin');
-  // Jimeng and Devin have no OAuth token bundle to paste.
-  const noTokenPaste = provider === 'jimeng' || provider === 'devin';
+  // Devin has no OAuth token bundle to paste.
+  const noTokenPaste = provider === 'devin';
   document.getElementById('advancedOAuthOptions')?.classList.toggle('hidden', noTokenPaste);
   const advanced = document.getElementById('advancedOAuthOptions');
   if (advanced) advanced.style.display = noTokenPaste ? 'none' : '';
-  if (provider === 'jimeng') renderJimengAvailability();
 }
 
 async function startAntigravityOAuth() {
@@ -2096,11 +1977,12 @@ function watchDevinBrowserStatus() {
   void poll();
 }
 
-async function startWorkBuddyOAuth() {
+async function startWorkBuddyOAuth(edition = 'cn') {
   stopWorkBuddyPolling();
   const authWindow = window.open('about:blank', 'wokeyWorkBuddyAuth');
   try {
-    const flow = await api('/api/oauth/workbuddy/start', { method: 'POST', body: '{}' });
+    const payload = edition === 'intl' ? { edition: 'intl' } : { edition: 'cn' };
+    const flow = await api('/api/oauth/workbuddy/start', { method: 'POST', body: JSON.stringify(payload) });
     activeWorkBuddyOAuth = flow;
     if (authWindow) {
       authWindow.location.href = flow.authorizationUrl;
@@ -2527,158 +2409,6 @@ async function copyXaiDeviceCode() {
   setToast('oauthResult', t('deviceCodeCopied'));
 }
 
-function openJimengAuthorizationPlaceholder() {
-  const authWindow = window.open('about:blank', 'wokeyJimengAuth');
-  if (!authWindow) return null;
-  try {
-    const title = locale === 'zh' ? '正在打开即梦授权页' : 'Opening Jimeng authorization';
-    const body = locale === 'zh' ? '正在生成授权码，请稍候…' : 'Generating an authorization code. Please wait...';
-    authWindow.document.title = title;
-    authWindow.document.head.innerHTML = '<meta name="referrer" content="no-referrer">';
-    authWindow.document.body.innerHTML =
-      '<main style="font:16px system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;min-height:100vh;display:grid;place-items:center;margin:0;background:#fff;color:#0b1c30"><div style="text-align:center"><h1 style="font-size:20px;margin:0 0 8px">' +
-      title +
-      '</h1><p style="margin:0;color:#5f6f7f">' +
-      body +
-      '</p></div></main>';
-  } catch (_error) {
-    // Navigation below still works if the browser blocks placeholder writes.
-  }
-  return authWindow;
-}
-
-function openJimengAuthorizationWindow(flow, authWindow) {
-  const target = authWindow || window.open('about:blank', 'wokeyJimengAuth');
-  const authorizationUrl = flow?.verificationUriComplete || flow?.verificationUri;
-  if (!target || !authorizationUrl) return false;
-  try {
-    target.opener = null;
-  } catch (_error) {
-    // Some browsers expose opener as read-only; navigation remains usable.
-  }
-  target.location.replace(authorizationUrl);
-  target.focus();
-  return true;
-}
-
-function finishJimengPolling() {
-  if (jimengPollTimer) clearTimeout(jimengPollTimer);
-  jimengPollTimer = null;
-  activeJimengFlow = null;
-  jimengPollRunId += 1;
-  document.getElementById('jimengCancelButton')?.classList.add('hidden');
-  const authorizationLink = document.getElementById('jimengAuthorizationLink');
-  authorizationLink?.classList.add('hidden');
-  authorizationLink?.removeAttribute('href');
-  renderJimengAvailability();
-}
-
-async function startJimengAuthorization() {
-  if (!statusState?.jimeng?.available) {
-    setToast('oauthResult', t('jimengCliUnavailable'), 'error');
-    return;
-  }
-  finishJimengPolling();
-  const authWindow = openJimengAuthorizationPlaceholder();
-  const button = document.getElementById('jimengStartButton');
-  if (button) button.disabled = true;
-  setToast('oauthResult', t('jimengAuthorizationWaiting'));
-  try {
-    const flow = await api('/api/oauth/jimeng/start', { method: 'POST', body: '{}' });
-    activeJimengFlow = flow;
-    document.getElementById('jimengUserCodeLabel').textContent = flow.userCode || '--------------------------------';
-    document.getElementById('jimengCancelButton')?.classList.remove('hidden');
-    const authorizationUrl = flow.verificationUriComplete || flow.verificationUri;
-    const authorizationLink = document.getElementById('jimengAuthorizationLink');
-    if (authorizationUrl && authorizationLink) {
-      authorizationLink.href = authorizationUrl;
-      authorizationLink.classList.remove('hidden');
-    }
-    openJimengAuthorizationWindow(flow, authWindow);
-    setToast('oauthResult', t('jimengAuthorizationOpened'));
-    startJimengPolling();
-    renderJimengAvailability();
-  } catch (error) {
-    if (authWindow && !authWindow.closed) authWindow.close();
-    finishJimengPolling();
-    setToast('oauthResult', formatApiError(error), 'error');
-  }
-}
-
-function startJimengPolling() {
-  if (!activeJimengFlow?.flowId) return;
-  if (jimengPollTimer) clearTimeout(jimengPollTimer);
-  const runId = ++jimengPollRunId;
-  let transientErrors = 0;
-  const schedule = () => {
-    if (runId !== jimengPollRunId || !activeJimengFlow?.flowId) return;
-    jimengPollTimer = setTimeout(pollOnce, 2000);
-  };
-  const pollOnce = async () => {
-    if (runId !== jimengPollRunId || !activeJimengFlow?.flowId) return;
-    const flowId = activeJimengFlow.flowId;
-    try {
-      const flow = await api(`/api/oauth/jimeng/${encodeURIComponent(flowId)}/status`);
-      if (runId !== jimengPollRunId || flowId !== activeJimengFlow?.flowId) return;
-      transientErrors = 0;
-      activeJimengFlow = flow;
-      if (flow.status === 'starting' || flow.status === 'pending') {
-        setToast('oauthResult', t('jimengAuthorizationWaiting'));
-        schedule();
-        return;
-      }
-      if (flow.status === 'succeeded') {
-        finishJimengPolling();
-        setToast('oauthResult', t('jimengAuthorizationSucceeded'), 'success');
-        await refreshStatus();
-        return;
-      }
-      const variant = flow.status === 'cancelled' ? 'warn' : 'error';
-      const message =
-        flow.status === 'cancelled'
-          ? t('jimengAuthorizationCancelled')
-          : formatApiError({ code: flow.errorCode, message: flow.errorCode });
-      finishJimengPolling();
-      setToast('oauthResult', message, variant);
-    } catch (error) {
-      if (runId !== jimengPollRunId) return;
-      if ((error?.status >= 500 || error?.body?.retryable === true) && transientErrors < 5) {
-        transientErrors += 1;
-        schedule();
-        return;
-      }
-      finishJimengPolling();
-      setToast('oauthResult', formatApiError(error), 'error');
-    }
-  };
-  schedule();
-}
-
-async function cancelJimengAuthorization() {
-  const flowId = activeJimengFlow?.flowId;
-  if (!flowId) return;
-  try {
-    await api(`/api/oauth/jimeng/${encodeURIComponent(flowId)}/cancel`, {
-      method: 'POST',
-      body: '{}',
-    });
-    finishJimengPolling();
-    setToast('oauthResult', t('jimengAuthorizationCancelled'), 'warn');
-  } catch (error) {
-    setToast('oauthResult', formatApiError(error), 'error');
-  }
-}
-
-async function copyJimengUserCode() {
-  const code = document.getElementById('jimengUserCodeLabel')?.textContent?.trim();
-  if (!code || /^-+$/.test(code)) {
-    setToast('oauthResult', t('deviceCodeStartFirst'));
-    return;
-  }
-  const copied = await copyTextToClipboard(code);
-  setToast('oauthResult', copied ? t('deviceCodeCopied') : t('deviceCodeCopyBlocked'));
-}
-
 async function ensureClaudeOAuthStart() {
   if (activeClaudeOAuth?.authorizationUrl) return activeClaudeOAuth;
   const data = await api('/api/oauth/anthropic/start', { method: 'POST', body: '{}' });
@@ -2858,11 +2588,8 @@ Object.assign(window, {
   copyClaudeAuthorizationLink,
   copyAntigravityAuthorizationLink,
   copyCodexDeviceCode,
-  copyJimengUserCode,
   copyXaiDeviceCode,
-  cancelJimengAuthorization,
   importDetectedCredential,
-  installJimengCli,
   refreshStatusFromAction,
   requestUninstallNode,
   rescanCredentials,
@@ -2873,7 +2600,6 @@ Object.assign(window, {
   startAntigravityOAuth,
   startWorkBuddyOAuth,
   startCodexDevice,
-  startJimengAuthorization,
   startXaiDevice,
   submitClaudeAuthorizationCode,
   submitManualOAuthToken,

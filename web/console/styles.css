@@ -514,9 +514,6 @@ input:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 4p
 .code-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
 .code-box { flex: 1; border: 1px solid var(--outline); border-radius: var(--radius-sm); background: var(--surface-variant); padding: 10px; text-align: center; font: 600 14px var(--font-mono); letter-spacing: .08em; color: var(--on-surface); }
 .code-hint { margin: 8px 0 0; font-size: 12px; }
-.jimeng-cli-status.warning { color: var(--warning); font-weight: 600; }
-.jimeng-cancel.hidden, .jimeng-auth-link.hidden, .jimeng-install.hidden, .jimeng-start.hidden { display: none; }
-.jimeng-auth-link { text-decoration: none; }
 .other-options { border-top: 1px solid var(--outline-variant); padding-top: 14px; }
 .eyebrow { margin: 0 0 8px; color: var(--on-surface-faint); text-transform: uppercase; font: 600 11px var(--font-mono); letter-spacing: 0.14em; }
 

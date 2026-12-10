@@ -138,6 +138,8 @@ describe('official-exit vendor defaults', () => {
     expect(DEFAULT_OFFICIAL_EXIT_ALLOWED_HOSTS).toEqual([...new Set(configuredHosts)]);
     const antigravity = OFFICIAL_EXIT_VENDOR_CONFIGS.find((vendor) => vendor.id === 'antigravity');
     expect(antigravity?.allowedHosts).toContain('www.googleapis.com');
+    const workbuddy = OFFICIAL_EXIT_VENDOR_CONFIGS.find((vendor) => vendor.id === 'workbuddy');
+    expect(workbuddy?.allowedHosts).toEqual(['www.workbuddy.cn', 'www.workbuddy.ai']);
   });
 });
 
@@ -147,6 +149,11 @@ describe('isOfficialExitHostAllowed', () => {
     for (const host of DEFAULT_OFFICIAL_EXIT_ALLOWED_HOSTS) {
       expect(isOfficialExitHostAllowed(host, defaults)).toBe(true);
     }
+    expect(isOfficialExitHostAllowed('www.workbuddy.cn', defaults)).toBe(true);
+    expect(isOfficialExitHostAllowed('www.workbuddy.ai', defaults)).toBe(true);
+    expect(isOfficialExitHostAllowed('workbuddy.ai', defaults)).toBe(false);
+    expect(isOfficialExitHostAllowed('api.workbuddy.ai', defaults)).toBe(false);
+    expect(isOfficialExitHostAllowed('www.workbuddy.ai.evil.example', defaults)).toBe(false);
     expect(isOfficialExitHostAllowed('chatgpt.com', defaults)).toBe(true);
     expect(isOfficialExitHostAllowed('claude.ai', defaults)).toBe(true);
     expect(isOfficialExitHostAllowed('accounts.claude.ai', defaults)).toBe(true);
@@ -184,6 +191,26 @@ describe('isOfficialExitHostAllowed', () => {
     expect(isOfficialExitHostAllowed('open.douyin.com', defaults)).toBe(true);
     expect(isOfficialExitHostAllowed('api.douyin.com', defaults)).toBe(false);
     expect(isOfficialExitHostAllowed('open.douyin.com.evil.example', defaults)).toBe(false);
+    expect(isOfficialExitHostAllowed('dreamina.capcut.com', defaults)).toBe(true);
+    expect(isOfficialExitHostAllowed('mweb-api-sg.capcut.com', defaults)).toBe(true);
+    expect(isOfficialExitHostAllowed('commerce-api-sg.capcut.com', defaults)).toBe(true);
+    expect(isOfficialExitHostAllowed('dreamina-api.us.capcut.com', defaults)).toBe(true);
+    expect(isOfficialExitHostAllowed('commerce.us.capcut.com', defaults)).toBe(true);
+    expect(isOfficialExitHostAllowed('login.us.capcut.com', defaults)).toBe(true);
+    expect(isOfficialExitHostAllowed('imagex-normal-sg.capcutapi.com', defaults)).toBe(true);
+    expect(isOfficialExitHostAllowed('vod-normal-sg.capcutapi.com', defaults)).toBe(true);
+    expect(isOfficialExitHostAllowed('imagex16-normal-us-ttp.capcutapi.us', defaults)).toBe(true);
+    expect(isOfficialExitHostAllowed('vod16-normal-us-ttp.capcutapi.us', defaults)).toBe(true);
+    expect(isOfficialExitHostAllowed('tos-useast5-16.capcutcdn-us.com', defaults)).toBe(true);
+    expect(isOfficialExitHostAllowed('tos-sg-16.capcutcdn.com', defaults)).toBe(true);
+    expect(isOfficialExitHostAllowed('p16-dreamina-sign-sg.ibyteimg.com', defaults)).toBe(true);
+    expect(isOfficialExitHostAllowed('lf16-beecdn.ibytedtos.com', defaults)).toBe(true);
+    expect(isOfficialExitHostAllowed('vod.byteplusapi.com', defaults)).toBe(true);
+    expect(isOfficialExitHostAllowed('upload.byteoversea.com', defaults)).toBe(true);
+    expect(isOfficialExitHostAllowed('v16.bytevcloudapi.com', defaults)).toBe(true);
+    expect(isOfficialExitHostAllowed('capcut.com.evil.example', defaults)).toBe(false);
+    expect(isOfficialExitHostAllowed('capcutapi.us.evil.example', defaults)).toBe(false);
+    expect(isOfficialExitHostAllowed('ibyteimg.com.evil.example', defaults)).toBe(false);
     expect(isOfficialExitHostAllowed('jimeng.jianying.com.evil.example', defaults)).toBe(false);
     expect(isOfficialExitHostAllowed('notbyted.org', defaults)).toBe(false);
     expect(isOfficialExitHostAllowed('notbytedanceapi.com', defaults)).toBe(false);

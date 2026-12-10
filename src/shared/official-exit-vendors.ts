@@ -88,7 +88,9 @@ export const OFFICIAL_EXIT_VENDOR_CONFIGS: readonly OfficialExitVendorConfig[] =
   {
     id: 'workbuddy',
     displayName: 'WorkBuddy',
-    allowedHosts: ['www.workbuddy.cn'],
+    // Exact hosts: domestic (CN) and international (AI) accounts each use their
+    // own site origin for login, refresh, account, credits and inference.
+    allowedHosts: ['www.workbuddy.cn', 'www.workbuddy.ai'],
   },
   {
     id: 'xai',
@@ -106,8 +108,30 @@ export const OFFICIAL_EXIT_VENDOR_CONFIGS: readonly OfficialExitVendorConfig[] =
     // bytedancevod.com;
     // completed videos use signed vlabvod.com URLs during query_result downloads;
     // Image 4.0 results use signed byteimg.com URLs;
-    // Douyin OAuth QR login uses the exact open.douyin.com host.
-    allowedHosts: ['*.byteimg.com', '*.byted.org', '*.bytedanceapi.com', '*.jianying.com', '*.vlabvod.com', '*.snssdk.com', '*.bytedancevod.com', 'open.douyin.com'],
+    // Douyin OAuth QR login uses the exact open.douyin.com host;
+    // Dreamina International (SG/US) uses capcut.com, capcutapi.com/.us,
+    // byteplusapi.com, ibyteimg.com, ibytedtos.com, byteoversea.com, and
+    // bytevcloudapi.com for API, media uploads, and output downloads.
+    allowedHosts: [
+      '*.byteimg.com',
+      '*.byted.org',
+      '*.bytedanceapi.com',
+      '*.jianying.com',
+      '*.vlabvod.com',
+      '*.snssdk.com',
+      '*.bytedancevod.com',
+      'open.douyin.com',
+      '*.capcut.com',
+      '*.capcutapi.com',
+      '*.capcutapi.us',
+      '*.capcutcdn.com',
+      '*.capcutcdn-us.com',
+      '*.ibyteimg.com',
+      '*.ibytedtos.com',
+      '*.byteplusapi.com',
+      '*.byteoversea.com',
+      '*.bytevcloudapi.com',
+    ],
   },
   {
     id: 'cursor',

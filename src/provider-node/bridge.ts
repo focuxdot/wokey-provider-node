@@ -25,13 +25,6 @@ import type {
   PlatformAntigravityBrowserAuthStart,
   ProviderAntigravityBrowserAuthFailed,
   ProviderAntigravityBrowserAuthStarted,
-  PlatformJimengAuthCancel,
-  PlatformJimengAuthStart,
-  PlatformJimengCliInstall,
-  PlatformJimengUsageCancel,
-  PlatformJimengUsageRefresh,
-  PlatformJimengVideoCancel,
-  PlatformJimengVideoExecute,
   PlatformProviderReady,
   PlatformUpgradeAvailable,
   ProviderCredentialMirrorUpdate,
@@ -47,7 +40,6 @@ import type {
 } from '../shared/protocol.js';
 import {
   ANTIGRAVITY_BROWSER_AUTH_CONTROL_PROTOCOL_VERSION,
-  JIMENG_CLI_INSTALL_PROTOCOL_VERSION,
   PROVIDER_OAUTH_EGRESS_CONTROL_PROTOCOL_VERSION,
 } from '../shared/protocol.js';
 import { sha256Json } from '../shared/crypto.js';
@@ -60,8 +52,6 @@ import {
   type PlatformBulkTransferSelection,
 } from './official-exit.js';
 import { WebSocketSendScheduler } from '../shared/websocket-send-scheduler.js';
-import type { JimengAuthorizationHandler } from './jimeng-auth.js';
-import type { JimengVideoHandler } from './jimeng-video.js';
 
 const HEARTBEAT_INTERVAL_MS = 10_000;
 // Official-exit nodes report state less often: tunnel traffic already carries
@@ -155,16 +145,11 @@ export interface ProviderBridgeOptions {
   onPlatformReady?: () => void;
   onPlatformCredentialRefreshHint?: (message: PlatformCredentialRefreshHint) => void;
   onPlatformUpgradeAvailable?: (message: PlatformUpgradeAvailable) => void | Promise<void>;
-  jimengAuthorization?: JimengAuthorizationHandler;
   antigravityBrowserAuth?: {
     start: (
       message: PlatformAntigravityBrowserAuthStart,
       emit: (event: ProviderAntigravityBrowserAuthStarted | ProviderAntigravityBrowserAuthFailed) => void,
     ) => void;
-  };
-  jimengVideo?: JimengVideoHandler;
-  jimengCliInstall?: {
-    install: () => Promise<{ cliVersion: string }>;
   };
   // Called when the bridge settles on a different endpoint than config recorded,
   // so the host can persist the preference (direct vs fallback) for next start.
@@ -877,16 +862,6 @@ export class ProviderBridge {
     private readonly options: ProviderBridgeOptions = {},
   ) {}
 
-  setJimengHandlers(handlers: { authorization?: JimengAuthorizationHandler; video?: JimengVideoHandler }) {
-    if (this.options.jimengAuthorization !== handlers.authorization) this.options.jimengAuthorization?.cancelAll();
-    if (this.options.jimengVideo !== handlers.video) this.options.jimengVideo?.cancelAll();
-    this.options.jimengAuthorization = handlers.authorization;
-    this.options.jimengVideo = handlers.video;
-    // A second hello is supported by Platform and immediately refreshes the
-    // node's control capabilities without reconnecting or interrupting traffic.
-    if (this.socket?.readyState === WebSocket.OPEN) this.sendHello();
-  }
-
   start() {
     this.stopped = false;
     this.acceptingSessions = true;
@@ -913,8 +888,6 @@ export class ProviderBridge {
     this.platformInputBlockedSessions.clear();
     this.finishPendingDrainAck();
     this.rejectPendingMirrorUpdates(new Error('provider_bridge_stopped'));
-    this.options.jimengAuthorization?.cancelAll();
-    this.options.jimengVideo?.cancelAll();
     this.socket?.close();
   }
 
@@ -1163,32 +1136,18 @@ export class ProviderBridge {
           : {}),
       },
       controlCapabilities: {
-              ...(config.officialExit?.enabled
-                ? {
-                    credentialOAuthEgress: {
-                      protocolVersions: [PROVIDER_OAUTH_EGRESS_CONTROL_PROTOCOL_VERSION],
-                      implementation: 'platform_persona' as const,
-                    },
-                    ...(this.options.antigravityBrowserAuth
-                      ? { antigravityBrowserAuth: { protocolVersions: [ANTIGRAVITY_BROWSER_AUTH_CONTROL_PROTOCOL_VERSION] } }
-                      : {}),
-                  }
+        ...(config.officialExit?.enabled
+          ? {
+              credentialOAuthEgress: {
+                protocolVersions: [PROVIDER_OAUTH_EGRESS_CONTROL_PROTOCOL_VERSION],
+                implementation: 'platform_persona' as const,
+              },
+              ...(this.options.antigravityBrowserAuth
+                ? { antigravityBrowserAuth: { protocolVersions: [ANTIGRAVITY_BROWSER_AUTH_CONTROL_PROTOCOL_VERSION] } }
                 : {}),
-              ...(this.options.jimengCliInstall
-                ? { jimengCliInstall: { protocolVersions: [JIMENG_CLI_INSTALL_PROTOCOL_VERSION] } }
-                : {}),
-              ...(this.options.jimengAuthorization
-                ? { jimengAuth: this.options.jimengAuthorization.capability() }
-                : {}),
-              ...(this.options.jimengVideo
-                ? {
-                    jimengVideo: this.options.jimengVideo.capability(),
-                    ...(this.options.jimengVideo.usageCapability
-                      ? { jimengUsage: this.options.jimengVideo.usageCapability() }
-                      : {}),
-                  }
-                : {}),
-            },
+            }
+          : {}),
+      },
     };
     this.send(hello);
   }
@@ -1294,24 +1253,6 @@ export class ProviderBridge {
       this.handleCredentialMirrorUpdateAck(message as PlatformCredentialMirrorUpdateAck);
       return;
     }
-    if (message.type === 'platform.jimeng_auth_start') {
-      const start = message as PlatformJimengAuthStart;
-      if (!this.options.jimengAuthorization) {
-        this.send({
-          type: 'provider.jimeng_auth_failed',
-          protocolVersion: start.protocolVersion,
-          requestId: start.requestId,
-          flowId: start.flowId,
-          nodeId: this.getConfig().nodeId,
-          stage: 'launch',
-          errorCode: 'jimeng_cli_unavailable',
-          retryable: false,
-        });
-        return;
-      }
-      this.options.jimengAuthorization.start(start, (event) => this.send(event));
-      return;
-    }
     if (message.type === 'platform.antigravity_browser_auth_start') {
       const start = message as PlatformAntigravityBrowserAuthStart;
       const nodeId = this.getConfig().nodeId;
@@ -1327,98 +1268,6 @@ export class ProviderBridge {
         return;
       }
       this.options.antigravityBrowserAuth.start(start, (event) => this.send(event));
-      return;
-    }
-    if (message.type === 'platform.jimeng_auth_cancel') {
-      this.options.jimengAuthorization?.cancel(message as PlatformJimengAuthCancel);
-      return;
-    }
-    if (message.type === 'platform.jimeng_cli_install') {
-      const install = message as PlatformJimengCliInstall;
-      const config = this.getConfig();
-      if (
-        install.protocolVersion !== JIMENG_CLI_INSTALL_PROTOCOL_VERSION ||
-        install.nodeId !== config.nodeId ||
-        install.providerId !== config.providerId ||
-        !this.options.jimengCliInstall
-      ) {
-        this.send({
-          type: 'provider.jimeng_cli_install_failed',
-          protocolVersion: JIMENG_CLI_INSTALL_PROTOCOL_VERSION,
-          requestId: install.requestId,
-          nodeId: config.nodeId,
-          errorCode: this.options.jimengCliInstall
-            ? 'jimeng_cli_install_request_invalid'
-            : 'jimeng_cli_install_unsupported',
-          retryable: false,
-        });
-        return;
-      }
-      try {
-        const result = await this.options.jimengCliInstall.install();
-        this.send({
-          type: 'provider.jimeng_cli_install_completed',
-          protocolVersion: JIMENG_CLI_INSTALL_PROTOCOL_VERSION,
-          requestId: install.requestId,
-          nodeId: config.nodeId,
-          cliVersion: result.cliVersion,
-        });
-      } catch (error) {
-        const failure = jimengCliInstallFailure(error);
-        this.send({
-          type: 'provider.jimeng_cli_install_failed',
-          protocolVersion: JIMENG_CLI_INSTALL_PROTOCOL_VERSION,
-          requestId: install.requestId,
-          nodeId: config.nodeId,
-          errorCode: failure.errorCode,
-          retryable: failure.retryable,
-        });
-      }
-      return;
-    }
-    if (message.type === 'platform.jimeng_usage_refresh') {
-      const refresh = message as PlatformJimengUsageRefresh;
-      if (!this.options.jimengVideo) {
-        this.send({
-          type: 'provider.jimeng_usage_failed',
-          protocolVersion: refresh.protocolVersion,
-          requestId: refresh.requestId,
-          nodeId: this.getConfig().nodeId,
-          credentialBindingId: refresh.credentialBindingId,
-          errorCode: 'jimeng_usage_not_supported',
-          retryable: false,
-        });
-        return;
-      }
-      this.options.jimengVideo.refreshUsage(refresh, (event) => this.send(event));
-      return;
-    }
-    if (message.type === 'platform.jimeng_usage_cancel') {
-      this.options.jimengVideo?.cancelUsage(message as PlatformJimengUsageCancel);
-      return;
-    }
-    if (message.type === 'platform.jimeng_video_execute') {
-      const execute = message as PlatformJimengVideoExecute;
-      if (!this.options.jimengVideo) {
-        this.send({
-          type: 'provider.jimeng_video_failed',
-          protocolVersion: execute.protocolVersion,
-          requestId: execute.requestId,
-          videoJobId: execute.videoJobId,
-          nodeId: this.getConfig().nodeId,
-          operation: execute.operation?.type === 'query' ? 'query' : 'submit',
-          stage: 'validation',
-          errorCode: 'jimeng_video_not_supported',
-          retryable: false,
-          submissionUnknown: false,
-        });
-        return;
-      }
-      this.options.jimengVideo.execute(execute, (event) => this.send(event));
-      return;
-    }
-    if (message.type === 'platform.jimeng_video_cancel') {
-      this.options.jimengVideo?.cancel(message as PlatformJimengVideoCancel);
       return;
     }
     if (message.type === 'platform.upgrade_available') {
@@ -1552,17 +1401,6 @@ export class ProviderBridge {
       reasonCodes: healthy ? [] : [this.state.lastError || 'official_exit_unhealthy'],
     };
   }
-}
-
-function jimengCliInstallFailure(error: unknown): { errorCode: string; retryable: boolean } {
-  const candidate =
-    error && typeof error === 'object'
-      ? (error as { errorCode?: unknown; code?: unknown; message?: unknown; retryable?: unknown })
-      : undefined;
-  const rawCode = candidate?.errorCode ?? candidate?.code ?? candidate?.message;
-  const errorCode =
-    typeof rawCode === 'string' && /^[a-z][a-z0-9_]{0,127}$/.test(rawCode) ? rawCode : 'jimeng_cli_install_failed';
-  return { errorCode, retryable: candidate?.retryable === true };
 }
 
 function isOfficialExitPlatformMessage(message: {

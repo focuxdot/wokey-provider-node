@@ -126,7 +126,7 @@
         <section class="card add-card" aria-label="Add credential">
           <div class="add-head">
             <h3 data-i18n="addCredentialTitle">Add a credential manually (Recommended for personal use and sharing)</h3>
-            <p class="muted" data-i18n="addCredentialBody">This node can authorize and add multiple Claude / Codex / Grok / Jimeng / Antigravity / WorkBuddy accounts.</p>
+            <p class="muted" data-i18n="addCredentialBody">This node can authorize and add multiple Claude / Codex / Grok / Antigravity / WorkBuddy accounts.</p>
           </div>
           <div class="add-body">
             <div class="auth-tab-stack">
@@ -149,13 +149,6 @@
                     <path fill="currentColor" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"></path>
                   </svg>
                   <span class="provider-name">Grok</span>
-                </button>
-                <button class="provider-option" id="jimengProviderTab" type="button" role="tab" aria-selected="false" aria-controls="jimengAuthPanel" onclick="selectProvider('jimeng')">
-                  <svg class="provider-icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"></rect>
-                    <path fill="currentColor" d="m10 9l5 3l-5 3z"></path>
-                  </svg>
-                  <span class="provider-name">即梦</span>
                 </button>
                 <button class="provider-option" id="antigravityProviderTab" type="button" role="tab" aria-selected="false" aria-controls="antigravityAuthPanel" onclick="selectProvider('antigravity')">
                   <svg class="provider-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -228,28 +221,6 @@
                   <p class="code-hint muted" data-i18n="grokDeviceCodeHint">When Grok asks for the code shown in your terminal, use this code.</p>
                 </div>
               </div>
-              <div class="provider-panel hidden" id="jimengAuthPanel" role="tabpanel" aria-labelledby="jimengProviderTab">
-                <div class="auth-option primary">
-                  <div class="auth-row">
-                    <div>
-                      <h4 data-i18n="jimengOAuthTitle">Jimeng account authorization</h4>
-                      <p class="muted" data-i18n="jimengOAuthBody">Authorize through the Jimeng CLI installed on this node.</p>
-                    </div>
-                    <div class="button-row">
-                      <button class="primary-btn jimeng-install hidden" id="jimengInstallButton" type="button" onclick="installJimengCli()" data-i18n="installJimengCli">Install Jimeng CLI</button>
-                      <button class="primary-btn jimeng-start" id="jimengStartButton" type="button" onclick="startJimengAuthorization()" data-i18n="startJimengAuthorization">Authorize in Jimeng</button>
-                      <a class="secondary-btn jimeng-auth-link hidden" id="jimengAuthorizationLink" target="_blank" rel="noopener noreferrer" data-i18n="openJimengAuthorization">Open authorization page</a>
-                      <button class="secondary-btn jimeng-cancel hidden" id="jimengCancelButton" type="button" onclick="cancelJimengAuthorization()" data-i18n="cancelJimengAuthorization">Cancel authorization</button>
-                    </div>
-                  </div>
-                  <div class="code-label" data-i18n="jimengUserCodeLabel">Jimeng authorization code</div>
-                  <div class="code-row">
-                    <div class="code-box" id="jimengUserCodeLabel">--------------------------------</div>
-                    <button class="icon-btn" type="button" onclick="copyJimengUserCode()" data-i18n-aria-label="copyDeviceCode" aria-label="Copy device code">⧉</button>
-                  </div>
-                  <p class="code-hint muted jimeng-cli-status" id="jimengCliStatus" data-i18n="jimengCliChecking">Checking the Jimeng CLI on this node…</p>
-                </div>
-              </div>
               <div class="provider-panel hidden" id="antigravityAuthPanel" role="tabpanel" aria-labelledby="antigravityProviderTab">
                 <div class="auth-option primary">
                   <div class="auth-row">
@@ -271,7 +242,10 @@
                       <h4 data-i18n="workbuddyOAuthTitle">WorkBuddy OAuth authorization</h4>
                       <p class="muted" data-i18n="workbuddyOAuthBody">Authorize a WorkBuddy account in the browser. This page will update automatically after approval.</p>
                     </div>
-                    <button class="primary-btn" type="button" onclick="startWorkBuddyOAuth()" data-i18n="workbuddyAuthorize">Authorize in WorkBuddy</button>
+                    <div class="action-row">
+                      <button class="primary-btn" type="button" onclick="startWorkBuddyOAuth('cn')" data-i18n="workbuddyAuthorize">Authorize in WorkBuddy (CN)</button>
+                      <button class="ghost-btn" type="button" onclick="startWorkBuddyOAuth('intl')" data-i18n="workbuddyAuthorizeIntl">Authorize in WorkBuddy (Intl)</button>
+                    </div>
                   </div>
                 </div>
               </div>
