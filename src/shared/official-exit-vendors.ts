@@ -112,6 +112,8 @@ export const OFFICIAL_EXIT_VENDOR_CONFIGS: readonly OfficialExitVendorConfig[] =
     // Dreamina International (SG/US) uses capcut.com, capcutapi.com/.us,
     // byteplusapi.com, ibyteimg.com, ibytedtos.com, byteoversea.com, and
     // bytevcloudapi.com for API, media uploads, and output downloads.
+    // Volc VOD may hand ApplyUploadInner callers outside mainland China a
+    // Lemon Inc. TOS upload node under vodupload.com.
     allowedHosts: [
       '*.byteimg.com',
       '*.byted.org',
@@ -131,6 +133,7 @@ export const OFFICIAL_EXIT_VENDOR_CONFIGS: readonly OfficialExitVendorConfig[] =
       '*.byteplusapi.com',
       '*.byteoversea.com',
       '*.bytevcloudapi.com',
+      '*.vodupload.com',
     ],
   },
   {

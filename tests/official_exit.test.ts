@@ -208,6 +208,7 @@ describe('isOfficialExitHostAllowed', () => {
     expect(isOfficialExitHostAllowed('vod.byteplusapi.com', defaults)).toBe(true);
     expect(isOfficialExitHostAllowed('upload.byteoversea.com', defaults)).toBe(true);
     expect(isOfficialExitHostAllowed('v16.bytevcloudapi.com', defaults)).toBe(true);
+    expect(isOfficialExitHostAllowed('tos-mya2lq.vodupload.com', defaults)).toBe(true);
     expect(isOfficialExitHostAllowed('capcut.com.evil.example', defaults)).toBe(false);
     expect(isOfficialExitHostAllowed('capcutapi.us.evil.example', defaults)).toBe(false);
     expect(isOfficialExitHostAllowed('ibyteimg.com.evil.example', defaults)).toBe(false);
@@ -218,6 +219,7 @@ describe('isOfficialExitHostAllowed', () => {
     expect(isOfficialExitHostAllowed('vlabvod.com.evil.example', defaults)).toBe(false);
     expect(isOfficialExitHostAllowed('snssdk.com.evil.example', defaults)).toBe(false);
     expect(isOfficialExitHostAllowed('bytedancevod.com.evil.example', defaults)).toBe(false);
+    expect(isOfficialExitHostAllowed('vodupload.com.evil.example', defaults)).toBe(false);
     expect(isOfficialExitHostAllowed('byteimg.com.evil.example', defaults)).toBe(false);
     expect(isOfficialExitHostAllowed('api.kimi.com', defaults)).toBe(true);
     expect(isOfficialExitHostAllowed('api2.cursor.sh', defaults)).toBe(true);
