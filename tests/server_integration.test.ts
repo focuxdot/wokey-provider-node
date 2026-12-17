@@ -50,6 +50,13 @@ describe('console routes', () => {
     expect(res.body).toContain('startCodexDevice:');
     expect(res.body).toContain('startAntigravityOAuth:');
     expect(res.body).toContain('copyAntigravityAuthorizationLink:');
+    expect(res.body).toContain('startDevinOAuth:');
+    expect(res.body).toContain('copyDevinAuthorizationLink:');
+    expect(res.body).toContain('submitDevinCallbackUrl:');
+    expect(res.body).toContain('/api/oauth/devin/browser/start');
+    expect(res.body).toContain('devinOAuthTitle');
+    expect(res.body).toContain('devinBrowserOpened');
+    expect(res.body).toContain('devinPopupBlocked');
     expect(res.body).toContain('searchParams.get("code")');
     expect(res.body).toContain('antigravityOAuthTitle');
     expect(res.body).toContain('antigravityBrowserOpened');
@@ -61,6 +68,44 @@ describe('console routes', () => {
     expect(res.body).not.toContain('id="jimengInstallButton"');
     expect(res.body).toContain('toggleSettingsMenu:');
     expect(res.body).toContain('requestUninstallNode:');
+  });
+
+  it('exports every inline onclick handler onto window in the built console bundle', async () => {
+    const html = readFileSync(new URL('../web/console/index.html', import.meta.url), 'utf8');
+    const script = readFileSync(new URL('../web/console/app.js', import.meta.url), 'utf8');
+    const handlers = new Set<string>();
+    for (const source of [html, script]) {
+      for (const match of source.matchAll(/onclick="([A-Za-z_$][A-Za-z0-9_$]*)\s*\(/g)) {
+        handlers.add(match[1]);
+      }
+    }
+    expect(handlers.size).toBeGreaterThan(0);
+    const res = await app.inject({ method: 'GET', url: '/', headers: { host: HOST } });
+    expect(res.statusCode).toBe(200);
+    const windowAssignMatch = res.body.match(/Object\.assign\(window,\{([^}]+)\}\)/);
+    expect(windowAssignMatch).toBeTruthy();
+    const exportedKeys = new Set(
+      (windowAssignMatch?.[1] ?? '')
+        .split(',')
+        .map((entry) => entry.split(':')[0]?.trim())
+        .filter(Boolean),
+    );
+    const missing = [...handlers].filter((name) => !exportedKeys.has(name));
+    expect(missing).toEqual([]);
+  });
+
+  it('opens a synchronous popup placeholder before starting Devin browser OAuth', () => {
+    const script = readFileSync(new URL('../web/console/app.js', import.meta.url), 'utf8');
+    const startDevin = script.slice(
+      script.indexOf('async function startDevinOAuth()'),
+      script.indexOf('async function copyDevinAuthorizationLink()'),
+    );
+    const openPlaceholderIdx = startDevin.indexOf("window.open('about:blank', 'wokeyDevinOAuth')");
+    const apiStartIdx = startDevin.indexOf("api('/api/oauth/devin/browser/start'");
+    expect(openPlaceholderIdx).toBeGreaterThan(-1);
+    expect(apiStartIdx).toBeGreaterThan(openPlaceholderIdx);
+    expect(startDevin).toContain('authWindow.location.href = flow.authorizationUrl;');
+    expect(startDevin).toContain("t(opened ? 'devinBrowserOpened' : 'devinPopupBlocked')");
   });
 
   it('GET /api/status redacts the node secret', async () => {

@@ -18,6 +18,8 @@ project aims to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   them no room for any bulk session.
 
 ### Added
+- Allow official exit to `*.vodupload.com` for Volc VOD Jimeng reference-video
+  upload nodes outside mainland China.
 - Allow official exit to `www.workbuddy.ai` for WorkBuddy International accounts
   (alongside `www.workbuddy.cn`), and support authorizing WorkBuddy International
   from the node console. Exact host only.
@@ -51,6 +53,12 @@ project aims to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   connects also carry the last attempted address.
 
 ### Fixed
+- Export Devin console authorization handlers (`startDevinOAuth`,
+  `copyDevinAuthorizationLink`, `submitDevinCallbackUrl`) onto `window` so they
+  survive the IIFE console bundle, open the Devin sign-in window synchronously
+  on click to avoid popup blockers, and surface callback submission results
+  immediately.
+- Pin `semver` to `^7.8.6` in overrides to address GHSA-rfgr-cjwv-66j6.
 - `wokey-node <command> --help` (or `-h`) now prints that command's usage and
   changes nothing. Before, the service wrappers ignored everything after the
   command, so `wokey-node uninstall-service --help` removed the service and,

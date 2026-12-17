@@ -183,6 +183,11 @@ const messages = {
     devinSubmitCallback: 'Submit address',
     devinCredentialAuthorizedToast: 'Devin credential authorized.',
     devinBrowserOpened: 'Devin sign-in opened. Complete it in the browser; this page will update automatically.',
+    devinPopupBlocked: 'The authorization window could not open. Allow pop-ups or click Copy link to open it manually.',
+    devinCopyFailed: 'Copy failed.',
+    devinOAuthStartRequired: 'Start Devin authorization or copy the link first, then submit the callback address.',
+    devinCallbackUrlInvalid:
+      'Invalid callback address. Paste the full URL from the browser address bar (http://127.0.0.1:.../callback?...).',
     workbuddyOAuthTitle: 'WorkBuddy OAuth authorization',
     workbuddyOAuthBody: 'Authorize a WorkBuddy account in the browser. This page will update automatically after approval.',
     workbuddyAuthorize: 'Authorize in WorkBuddy (CN)',
@@ -448,6 +453,11 @@ const messages = {
     devinSubmitCallback: '提交地址',
     devinCredentialAuthorizedToast: 'Devin 凭证已授权。',
     devinBrowserOpened: 'Devin 登录页面已打开，完成授权后本页会自动更新。',
+    devinPopupBlocked: '未能打开授权窗口。请允许浏览器弹出窗口，或点击「复制链接」手动打开。',
+    devinCopyFailed: '复制失败。',
+    devinOAuthStartRequired: '请先点击「使用 Devin 授权」或「复制链接」，再提交回调地址。',
+    devinCallbackUrlInvalid:
+      '回调地址格式无效。请粘贴浏览器地址栏中的完整地址（http://127.0.0.1:.../callback?...）。',
     workbuddyOAuthTitle: 'WorkBuddy OAuth 授权',
     workbuddyOAuthBody: '在浏览器中授权 WorkBuddy 账号，完成后本页会自动更新。',
     workbuddyAuthorize: '国内版授权 (CN)',
@@ -1704,6 +1714,10 @@ const API_ERROR_MESSAGE_KEYS = {
   uninstall_confirmation_required: 'uninstallConfirmRequired',
   anthropic_oauth_start_required: 'authorizationFlowExpired',
   codex_oauth_start_required: 'authorizationFlowExpired',
+  devin_oauth_start_required: 'devinOAuthStartRequired',
+  devin_callback_url_invalid: 'devinCallbackUrlInvalid',
+  devin_oauth_denied: 'oauthAccessDenied',
+  devin_account_not_eligible: 'credentialSubscriptionUnsupported',
   anthropic_oauth_state_mismatch: 'authorizationCodeLinkMismatch',
   invalid_state: 'authorizationCodeLinkMismatch',
   invalid_grant: 'authorizationCodeInvalid',
@@ -1900,14 +1914,29 @@ function watchAntigravityBrowserStatus() {
 }
 
 async function startDevinOAuth() {
+  const authWindow = window.open('about:blank', 'wokeyDevinOAuth');
   try {
     const flow = await api('/api/oauth/devin/browser/start', { method: 'POST', body: '{}' });
     activeDevinOAuth = flow;
-    window.open(flow.authorizationUrl, 'wokeyDevinOAuth');
-    setToast('oauthResult', t('devinBrowserOpened'), 'success');
+    let opened = false;
+    if (authWindow && !authWindow.closed) {
+      authWindow.location.href = flow.authorizationUrl;
+      authWindow.focus();
+      opened = true;
+    } else {
+      const fallback = window.open(flow.authorizationUrl, 'wokeyDevinOAuth');
+      if (fallback) {
+        fallback.focus();
+        opened = true;
+      }
+    }
+    setToast('oauthResult', t(opened ? 'devinBrowserOpened' : 'devinPopupBlocked'), opened ? 'success' : 'error');
+    if (!opened) document.getElementById('oauthResult')?.scrollIntoView({ block: 'nearest' });
     watchDevinBrowserStatus();
   } catch (error) {
+    if (authWindow && !authWindow.closed) authWindow.close();
     setToast('oauthResult', formatApiError(error), 'error');
+    document.getElementById('oauthResult')?.scrollIntoView({ block: 'nearest' });
   }
 }
 
@@ -1918,7 +1947,7 @@ async function copyDevinAuthorizationLink() {
       watchDevinBrowserStatus();
     }
     const copied = await copyTextToClipboard(activeDevinOAuth.authorizationUrl);
-    setToast('oauthResult', copied ? 'Authorization link copied.' : 'Copy failed.', copied ? 'success' : 'error');
+    setToast('oauthResult', copied ? t('authorizationLinkCopied') : t('devinCopyFailed'), copied ? 'success' : 'error');
   } catch (error) {
     setToast('oauthResult', formatApiError(error), 'error');
   }
@@ -1929,6 +1958,11 @@ async function submitDevinCallbackUrl() {
   try {
     await api('/api/oauth/devin/exchange', { method: 'POST', body: JSON.stringify({ callbackUrl: input?.value || '' }) });
     if (input) input.value = '';
+    stopDevinBrowserStatusWatch();
+    activeDevinOAuth = null;
+    setToast('oauthResult', t('devinCredentialAuthorizedToast'), 'success');
+    await refreshStatus(false);
+    await loadCredentials(false);
   } catch (error) {
     setToast('oauthResult', formatApiError(error), 'error');
   }
@@ -2587,6 +2621,7 @@ Object.assign(window, {
   bindNode,
   copyClaudeAuthorizationLink,
   copyAntigravityAuthorizationLink,
+  copyDevinAuthorizationLink,
   copyCodexDeviceCode,
   copyXaiDeviceCode,
   importDetectedCredential,
@@ -2598,10 +2633,12 @@ Object.assign(window, {
   showBindingHelp,
   startClaudeOAuth,
   startAntigravityOAuth,
+  startDevinOAuth,
   startWorkBuddyOAuth,
   startCodexDevice,
   startXaiDevice,
   submitClaudeAuthorizationCode,
+  submitDevinCallbackUrl,
   submitManualOAuthToken,
   toggleSettingsMenu,
   toggleLanguageMenu,
