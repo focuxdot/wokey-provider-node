@@ -18,6 +18,12 @@ project aims to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   them no room for any bulk session.
 
 ### Added
+- Allow official exit to `aicode.googleapis.com` for the Antigravity v1alpha
+  API, which carries Gemini Team / unified licenses, config, quota and
+  inference. Exact host only.
+- Add the `azure` official exit vendor for Azure OpenAI / AI Foundry resources
+  on `*.openai.azure.com`, `*.cognitiveservices.azure.com` and
+  `*.services.ai.azure.com`.
 - Allow official exit to `*.vodupload.com` for Volc VOD Jimeng reference-video
   upload nodes outside mainland China.
 - Allow official exit to `www.workbuddy.ai` for WorkBuddy International accounts
