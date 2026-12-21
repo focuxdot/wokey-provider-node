@@ -18,7 +18,8 @@ export type OfficialExitVendorId =
   | 'workbuddy'
   | 'devin'
   | 'vertex'
-  | 'openrouter';
+  | 'openrouter'
+  | 'azure';
 
 export interface OfficialExitVendorConfig {
   id: OfficialExitVendorId;
@@ -82,8 +83,17 @@ export const OFFICIAL_EXIT_VENDOR_CONFIGS: readonly OfficialExitVendorConfig[] =
     displayName: 'Google Antigravity',
     // OAuth profile verification uses Google's standard userinfo endpoint in
     // addition to the token and Cloud Code hosts. Keep this exact host narrow;
-    // do not widen the vendor to all of googleapis.com.
-    allowedHosts: ['oauth2.googleapis.com', 'www.googleapis.com', 'cloudcode-pa.googleapis.com', 'daily-cloudcode-pa.googleapis.com', 'antigravity-hub-auto-updater-974169037036.us-central1.run.app'],
+    // do not widen the vendor to all of googleapis.com. aicode serves the
+    // Antigravity v1alpha API (Gemini Team / unified licenses, config, quota
+    // and inference).
+    allowedHosts: [
+      'oauth2.googleapis.com',
+      'www.googleapis.com',
+      'cloudcode-pa.googleapis.com',
+      'daily-cloudcode-pa.googleapis.com',
+      'aicode.googleapis.com',
+      'antigravity-hub-auto-updater-974169037036.us-central1.run.app',
+    ],
   },
   {
     id: 'workbuddy',
@@ -185,6 +195,14 @@ export const OFFICIAL_EXIT_VENDOR_CONFIGS: readonly OfficialExitVendorConfig[] =
     // Exact host: inference (Chat, Messages, Responses) and key authorization
     // (/api/v1/key, /api/v1/credits) all use it.
     allowedHosts: ['openrouter.ai'],
+  },
+  {
+    id: 'azure',
+    displayName: 'Azure OpenAI',
+    // Each Azure OpenAI / AI Foundry resource lives on its own subdomain under
+    // these three service domains; the Platform validates the resource
+    // hostname before dialing.
+    allowedHosts: ['*.openai.azure.com', '*.cognitiveservices.azure.com', '*.services.ai.azure.com'],
   },
 ]);
 

@@ -130,6 +130,7 @@ describe('official-exit vendor defaults', () => {
       'devin',
       'vertex',
       'openrouter',
+      'azure',
     ]);
   });
 
@@ -209,6 +210,15 @@ describe('isOfficialExitHostAllowed', () => {
     expect(isOfficialExitHostAllowed('upload.byteoversea.com', defaults)).toBe(true);
     expect(isOfficialExitHostAllowed('v16.bytevcloudapi.com', defaults)).toBe(true);
     expect(isOfficialExitHostAllowed('tos-mya2lq.vodupload.com', defaults)).toBe(true);
+    expect(isOfficialExitHostAllowed('aicode.googleapis.com', defaults)).toBe(true);
+    expect(isOfficialExitHostAllowed('generativelanguage.googleapis.com', defaults)).toBe(true);
+    expect(isOfficialExitHostAllowed('storage.googleapis.com', defaults)).toBe(false);
+    expect(isOfficialExitHostAllowed('my-resource.openai.azure.com', defaults)).toBe(true);
+    expect(isOfficialExitHostAllowed('my-resource.cognitiveservices.azure.com', defaults)).toBe(true);
+    expect(isOfficialExitHostAllowed('my-project.services.ai.azure.com', defaults)).toBe(true);
+    expect(isOfficialExitHostAllowed('azure.com', defaults)).toBe(false);
+    expect(isOfficialExitHostAllowed('my-resource.blob.core.windows.net', defaults)).toBe(false);
+    expect(isOfficialExitHostAllowed('openai.azure.com.evil.example', defaults)).toBe(false);
     expect(isOfficialExitHostAllowed('capcut.com.evil.example', defaults)).toBe(false);
     expect(isOfficialExitHostAllowed('capcutapi.us.evil.example', defaults)).toBe(false);
     expect(isOfficialExitHostAllowed('ibyteimg.com.evil.example', defaults)).toBe(false);
