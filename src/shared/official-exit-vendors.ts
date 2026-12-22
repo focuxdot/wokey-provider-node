@@ -123,7 +123,9 @@ export const OFFICIAL_EXIT_VENDOR_CONFIGS: readonly OfficialExitVendorConfig[] =
     // byteplusapi.com, ibyteimg.com, ibytedtos.com, byteoversea.com, and
     // bytevcloudapi.com for API, media uploads, and output downloads.
     // Volc VOD may hand ApplyUploadInner callers outside mainland China a
-    // Lemon Inc. TOS upload node under vodupload.com.
+    // Lemon Inc. TOS upload node under vodupload.com, or a Douyin
+    // TOS node. Both douyin.com entries stay exact: the rest of that domain is
+    // the Douyin consumer site, which the Platform never dials.
     allowedHosts: [
       '*.byteimg.com',
       '*.byted.org',
@@ -133,6 +135,7 @@ export const OFFICIAL_EXIT_VENDOR_CONFIGS: readonly OfficialExitVendorConfig[] =
       '*.snssdk.com',
       '*.bytedancevod.com',
       'open.douyin.com',
+      'tos-d-x-lf.douyin.com',
       '*.capcut.com',
       '*.capcutapi.com',
       '*.capcutapi.us',

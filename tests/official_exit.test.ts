@@ -210,6 +210,7 @@ describe('isOfficialExitHostAllowed', () => {
     expect(isOfficialExitHostAllowed('upload.byteoversea.com', defaults)).toBe(true);
     expect(isOfficialExitHostAllowed('v16.bytevcloudapi.com', defaults)).toBe(true);
     expect(isOfficialExitHostAllowed('tos-mya2lq.vodupload.com', defaults)).toBe(true);
+    expect(isOfficialExitHostAllowed('tos-d-x-lf.douyin.com', defaults)).toBe(true);
     expect(isOfficialExitHostAllowed('aicode.googleapis.com', defaults)).toBe(true);
     expect(isOfficialExitHostAllowed('generativelanguage.googleapis.com', defaults)).toBe(true);
     expect(isOfficialExitHostAllowed('storage.googleapis.com', defaults)).toBe(false);
@@ -230,6 +231,7 @@ describe('isOfficialExitHostAllowed', () => {
     expect(isOfficialExitHostAllowed('snssdk.com.evil.example', defaults)).toBe(false);
     expect(isOfficialExitHostAllowed('bytedancevod.com.evil.example', defaults)).toBe(false);
     expect(isOfficialExitHostAllowed('vodupload.com.evil.example', defaults)).toBe(false);
+    expect(isOfficialExitHostAllowed('tos-d-x-lf.douyin.com.evil.example', defaults)).toBe(false);
     expect(isOfficialExitHostAllowed('byteimg.com.evil.example', defaults)).toBe(false);
     expect(isOfficialExitHostAllowed('api.kimi.com', defaults)).toBe(true);
     expect(isOfficialExitHostAllowed('api2.cursor.sh', defaults)).toBe(true);
