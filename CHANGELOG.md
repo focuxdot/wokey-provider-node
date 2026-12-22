@@ -18,6 +18,8 @@ project aims to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   them no room for any bulk session.
 
 ### Added
+- Allow official exit to `tos-d-x-lf.douyin.com`, a Volc VOD upload node Jimeng
+  assigns to reference video and audio. Exact host only.
 - Allow official exit to `aicode.googleapis.com` for the Antigravity v1alpha
   API, which carries Gemini Team / unified licenses, config, quota and
   inference. Exact host only.
