@@ -126,6 +126,8 @@ export const OFFICIAL_EXIT_VENDOR_CONFIGS: readonly OfficialExitVendorConfig[] =
     // Lemon Inc. TOS upload node under vodupload.com, or a Douyin
     // TOS node. Both douyin.com entries stay exact: the rest of that domain is
     // the Douyin consumer site, which the Platform never dials.
+    // Dreamina International ImageX and VOD also hand out TikTok TOS upload
+    // nodes under tiktokcdn.com (tos-my316-share, tos-my319-share, ...).
     allowedHosts: [
       '*.byteimg.com',
       '*.byted.org',
@@ -147,6 +149,7 @@ export const OFFICIAL_EXIT_VENDOR_CONFIGS: readonly OfficialExitVendorConfig[] =
       '*.byteoversea.com',
       '*.bytevcloudapi.com',
       '*.vodupload.com',
+      '*.tiktokcdn.com',
     ],
   },
   {

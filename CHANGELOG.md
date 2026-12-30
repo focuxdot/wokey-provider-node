@@ -18,6 +18,9 @@ project aims to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   them no room for any bulk session.
 
 ### Added
+- Allow official exit to `*.tiktokcdn.com`, the TikTok TOS upload nodes
+  Dreamina International ImageX and VOD assign to reference images, video and
+  audio.
 - Allow official exit to `tos-d-x-lf.douyin.com`, a Volc VOD upload node Jimeng
   assigns to reference video and audio. Exact host only.
 - Allow official exit to `aicode.googleapis.com` for the Antigravity v1alpha
